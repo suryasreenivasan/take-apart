@@ -78,7 +78,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 .focused #explode { opacity: 0; transform: translateY(20px); visibility: hidden; transition: opacity .3s, transform .4s, visibility 0s .3s; }
 #tip { position: absolute; left: 0; top: 0; padding: .3rem .7rem; border-radius: 9px; background: rgba(14,15,17,.88); font-size: .9rem; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 3; white-space: nowrap; }
 #tip.on { opacity: 1; }
-#calm { position: absolute; top: 5.2rem; right: 1.25rem; z-index: 3; max-width: 300px; padding: .8rem 1rem; border-radius: 16px; font-size: .92rem; line-height: 1.4; }
+#calm { position: absolute; bottom: 1.25rem; right: 1.25rem; z-index: 3; max-width: 270px; padding: .8rem 1rem; border-radius: 16px; font-size: .92rem; line-height: 1.4; }
 #calm button { color: var(--amber); padding: .4rem 0 .1rem; font-weight: 600; min-height: 32px; }
 .focused #calm { display: none; }
 #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; color: var(--dim); background: #17181b; z-index: 2; transition: opacity .6s, visibility 0s .6s; }
@@ -94,7 +94,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
   #about nav { position: fixed; left: 0; right: 0; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 68px); overflow-x: auto; scrollbar-width: none; }
   #parts { display: flex; gap: .45rem; padding: 4px 1rem; width: max-content; }
   #parts button { margin: 0; white-space: nowrap; padding: 0 .95rem; height: 44px; border-radius: 22px; background: rgba(40,42,46,.8); border: 1px solid var(--line); font-size: .92rem; }
-  #calm { right: .75rem; left: .75rem; max-width: none; top: 9rem; }
+  #calm { right: .75rem; left: .75rem; max-width: none; bottom: auto; top: 9rem; }
   #explode { bottom: max(1rem, env(safe-area-inset-bottom)); }
   #card { left: .75rem; right: .75rem; width: auto; top: auto; translate: none; bottom: max(.75rem, env(safe-area-inset-bottom)); max-height: 46dvh; padding: 1.1rem 1.2rem .6rem; border-radius: 22px; }
   #partname { font-size: 1.3rem; margin-bottom: .5rem; } #script { font-size: 1rem; line-height: 1.55; } .track { margin: .8rem 0 .4rem; }

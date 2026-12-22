@@ -174,7 +174,12 @@ export function plate(shape, h, { bevel = .02, curve = 14, crease } = {}) {
   const b = Math.min(bevel, h * .3);
   const g = new THREE.ExtrudeGeometry(shape, { depth: h - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: curve });
   g.translate(0, 0, -(h - 2 * b) / 2); g.rotateX(-Math.PI / 2);
-  return smooth(g, crease);
+  const q = smooth(g, crease), P = q.attributes.position, N = q.attributes.normal;
+  for (let i = 0; i < P.count; i += 3) { // keep the two faces perfectly flat, so the bevel does not bleed into them
+    const y = P.getY(i); if (Math.abs(y - P.getY(i + 1)) > 1e-6 || Math.abs(y - P.getY(i + 2)) > 1e-6) continue;
+    for (let k = 0; k < 3; k++) N.setXYZ(i + k, 0, Math.sign(y), 0);
+  }
+  return q;
 }
 export const circlePath = (r, x = 0, y = 0) => new THREE.Path().absarc(x, y, r, 0, TAU, true);
 export function circle(r, ...holes) { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, TAU, false); s.holes.push(...holes); return s; }
@@ -218,6 +223,29 @@ export function spring(R, r, turns, h, { seg = 22, sides = 10, R2 = R } = {}) {
     }
   }
   return new THREE.TubeGeometry(new Helix(), Math.ceil(seg * turns), r, sides, false);
+}
+// Skin rounded rectangles [width, depth, corner, y] into one smooth body (hollow parts just list the inside too).
+export function loft(sections, { n = 24, crease = .7, capStart = true, capEnd = true } = {}) {
+  const rings = sections.map(([w, d, r, y, x = 0, z = 0]) => {
+    const p = []; r = Math.min(r, w / 2, d / 2);
+    for (const [sx, sz, a0] of [[1, -1, 0], [-1, -1, 1], [-1, 1, 2], [1, 1, 3]]) for (let i = 0; i < n; i++) {
+      const a = (a0 + i / (n - 1)) * Math.PI / 2; p.push([x + sx * (w / 2 - r) + Math.cos(a) * r, y, z + sz * (d / 2 - r) - Math.sin(a) * r]);
+    }
+    return p;
+  });
+  const pos = [], uv = [], k = n * 4, tri = (...v) => v.forEach(q => { pos.push(...q); uv.push(q[0] + q[1] * .3, q[2] + q[1]); });
+  for (let s = 0; s < rings.length - 1; s++) for (let i = 0; i < k; i++) { const j = (i + 1) % k, a = rings[s], b = rings[s + 1]; tri(a[i], a[j], b[i]); tri(b[i], a[j], b[j]); }
+  const cap = (r, flip) => { const c = r.reduce((q, v) => [q[0] + v[0] / k, q[1] + v[1] / k, q[2] + v[2] / k], [0, 0, 0]); for (let i = 0; i < k; i++) { const j = (i + 1) % k; flip ? tri(c, r[j], r[i]) : tri(c, r[i], r[j]); } };
+  if (capStart) cap(rings[0], true); if (capEnd) cap(rings.at(-1), false);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return smooth(g, crease);
+}
+// Lens blank: radius, height of the top and bottom curves (negative = hollow), edge thickness.
+export function lens(R, top, bottom, edge, o) {
+  const N = 14, sag = (h, r) => h * (1 - (r / R) ** 2), p = [];
+  for (let i = 0; i <= N; i++) { const r = R * i / N; p.push([r, -edge / 2 - sag(bottom, r)]); }
+  for (let i = N; i >= 0; i--) { const r = R * i / N; p.push([r, edge / 2 + sag(top, r)]); }
+  return lathe(p, { seg: 96, chamfer: .015, ...o });
 }
 const clean = g => { const q = g.index ? g.toNonIndexed() : g.clone(); for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 export const merge = list => mergeGeometries(list.map(clean));
@@ -264,6 +292,11 @@ export function bearing(ri, ro, w, n = 9, { shield = false } = {}) {
   put(cage, cyl(rm + t * .06, w * .3, rm - t * .06, { chamfer: .004 }), M.brass({ roughness: .4 }));
   if (shield) for (const s of [-1, 1]) put(outer, cyl(ro - t * .2, w * .04, ri + t * .27, { chamfer: .003 }), M.darkSteel(), 0, s * w * .42);
   return { g, inner, outer, cage };
+}
+// Soft light bloom that always faces the camera.
+export function halo(size, color) {
+  const map = canvasTexture('halo', 128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.18, 'rgba(255,255,255,.55)'); q.addColorStop(.5, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(size); s.isMesh = false; return s;
 }
 // Curved arrow that shows a direction of rotation about y.
 export function spinArrow(r, color = 0xffb35c, sweep = 4.4, thick = .022) {

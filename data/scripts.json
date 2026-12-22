@@ -51,6 +51,147 @@
           "script": "Four long bolts pass through every layer and clamp the gearbox together. They do more than hold the lid on. The ring gear is pushed backward by the planets with real force, and the grip of these bolts is what stops it from turning. Undo them, and the whole machine slides apart, just like this."
         }
       ]
+    },
+    {
+      "id": "watch",
+      "title": "Mechanical watch",
+      "tagline": "No battery. Just a spring, let out one tick at a time.",
+      "parts": [
+        {
+          "id": "dial",
+          "name": "Dial and hands",
+          "script": "This is the only side most people ever see. Three hands share one centre. The hour hand turns twice a day, the minute hand once an hour, and the second hand once a minute. Everything behind this dial exists for one reason, to keep those three speeds exactly right."
+        },
+        {
+          "id": "plate",
+          "name": "Main plate",
+          "script": "The main plate is the foundation of the movement. Every wheel pivots in it. The small red rings are jewels, made of synthetic ruby. They are not there for show. Ruby is extremely hard and can be polished very smooth, so steel pivots turn inside it for years with very little wear."
+        },
+        {
+          "id": "barrel",
+          "name": "Barrel and mainspring",
+          "script": "This is the watch's power source. Coiled inside the barrel is the mainspring, a long ribbon of springy steel. Winding the watch pulls it tight. As it slowly relaxes, it pushes the barrel around, and the teeth on the rim drive everything else. A full wind usually lasts between one and three days."
+        },
+        {
+          "id": "train",
+          "name": "Gear train",
+          "script": "The barrel turns slowly but with a lot of force. The gear train trades that force for speed. The first wheel here turns once an hour. The next turns eight times faster, and the one after that turns once a minute. Each small gear, called a pinion, is driven by the large wheel before it."
+        },
+        {
+          "id": "escape",
+          "name": "Escape wheel",
+          "script": "If nothing held it back, the spring would unwind in moments. The escape wheel is the gate. It has fifteen hooked teeth, and it is only ever allowed to move half a tooth at a time. Then it is caught and stopped. Each of those tiny stops is part of the ticking sound you hear."
+        },
+        {
+          "id": "fork",
+          "name": "Pallet fork",
+          "script": "The pallet fork does the catching. Its two ruby blades take turns blocking the escape wheel. When the balance swings past, it flicks the fork across. One blade lets go, and the other steps in. In the same instant, the escaping tooth gives the fork a small push, and that push keeps the balance swinging."
+        },
+        {
+          "id": "balance",
+          "name": "Balance and hairspring",
+          "script": "This is the heart of the watch. The balance wheel swings one way, and the fine hairspring pulls it back, over and over. Each swing takes almost exactly the same time, whether it is large or small. This one beats five times a second, eighteen thousand times an hour. Here, we have slowed it down."
+        },
+        {
+          "id": "bridge",
+          "name": "Bridges",
+          "script": "The bridges hold the top ends of the wheels, so each one is supported from both sides. The smaller arm holds the balance on its own, so a watchmaker can remove it without disturbing the rest. The fine stripes are a traditional finish. Today they are mostly there because they are beautiful."
+        },
+        {
+          "id": "winding",
+          "name": "Winding gears and crown",
+          "script": "Turn the crown, and these gears carry that motion to the middle of the mainspring, tightening it. A small spring-loaded catch, called a click, stops the larger gear from slipping backward. The click is what makes that soft, rapid clicking when you wind a watch by hand. All of its energy comes from your fingers."
+        }
+      ]
+    },
+    {
+      "id": "lens",
+      "title": "Camera lens",
+      "tagline": "Glass, bent light, and a hole that changes size.",
+      "parts": [
+        {
+          "id": "front",
+          "name": "Front element",
+          "script": "Light enters here. This curved piece of glass gathers rays from the scene and begins to bend them inward. The faint purple and green sheen is a coating, far thinner than a hair. Without it, every glass surface would bounce a little light back, and the picture would lose contrast and pick up ghostly spots."
+        },
+        {
+          "id": "corrector",
+          "name": "Correcting element",
+          "script": "Glass has a flaw. It bends blue light slightly more than red, so a single lens leaves coloured edges around things. This element fixes that. It is made from a different type of glass, and curved the opposite way, so it spreads the light just enough to bring the colours back together."
+        },
+        {
+          "id": "iris",
+          "name": "Aperture blades",
+          "script": "Nine thin blades overlap to form a hole, and turning them together makes that hole larger or smaller. A wide opening lets in more light and blurs the background. A small one darkens the image, but keeps more of the scene sharp from front to back. Photographers call that range depth of field."
+        },
+        {
+          "id": "focusgroup",
+          "name": "Focusing group",
+          "script": "To focus on something closer, a lens has to move. This group of glass slides forward and back along the barrel, often by only a few millimetres. As it shifts, the point where the rays meet shifts too. When that point lands exactly on the sensor, the subject is sharp."
+        },
+        {
+          "id": "rear",
+          "name": "Rear element",
+          "script": "The last piece of glass is a finisher. By now the light is almost in focus, but the edges of the picture can still be soft or stretched. The rear element straightens those outer rays, so the image lands flat and sharp across the whole sensor, from corner to corner."
+        },
+        {
+          "id": "ring",
+          "name": "Focus ring",
+          "script": "This is the part your hand knows. The ribbed rubber gives your fingers grip. On this lens, turning the ring drives a spiral thread, called a helicoid, which changes rotation into straight movement. A long, smooth turn becomes a tiny, precise shift of the glass inside."
+        },
+        {
+          "id": "barrel",
+          "name": "Lens barrel",
+          "script": "The barrel holds everything on one line. Each piece of glass must be centred to within a few hundredths of a millimetre, or one side of the photo will blur. The inside is painted matte black, and cut with fine grooves, so stray light is swallowed instead of bouncing toward the sensor."
+        },
+        {
+          "id": "mount",
+          "name": "Mount and contacts",
+          "script": "The mount locks the lens to the camera with a short twist. It is made of solid metal because it sets the exact distance between glass and sensor. The small gold contacts carry power and data, so the camera can set the aperture, read the focus distance, and record the settings with every photo."
+        }
+      ]
+    },
+    {
+      "id": "keyswitch",
+      "title": "Keyboard switch",
+      "tagline": "One key press, and what happens in two millimetres.",
+      "parts": [
+        {
+          "id": "cap",
+          "name": "Keycap",
+          "script": "Your finger only ever meets this part. The keycap is a hollow plastic shell with a shallow dish on top that guides your fingertip to the centre. Underneath, a small cross-shaped socket grips the switch. It holds by friction alone, so you can pull it off and swap it for another."
+        },
+        {
+          "id": "stem",
+          "name": "Stem",
+          "script": "The stem carries your press down into the switch. Look at the side, and you will see a small bump on its leg. As that bump slides past the metal contact, you feel a slight nudge under your finger. That is how a tactile switch tells you that the key has registered."
+        },
+        {
+          "id": "top",
+          "name": "Top housing",
+          "script": "The top housing is a lid and a guide in one. The opening in the middle keeps the stem travelling straight, so the key does not wobble or jam when you hit it off centre. It is often made from clear plastic, so light from a small lamp on the circuit board can shine through."
+        },
+        {
+          "id": "spring",
+          "name": "Spring",
+          "script": "This spring pushes the key back up after every press. It also decides how the switch feels. A stiffer spring needs more force, and a softer one is easier but simpler to press by accident. Many switches register at around half a newton, about the weight of a small egg."
+        },
+        {
+          "id": "leaf",
+          "name": "Contact leaves",
+          "script": "Here is the actual switch. Two thin strips of metal sit side by side. While the key is up, the stem holds them apart. About two millimetres down, the stem lets go, and they spring together. The circuit closes, and the keyboard knows. The tips are gold alloy, because gold does not rust."
+        },
+        {
+          "id": "base",
+          "name": "Bottom housing",
+          "script": "The bottom housing holds the whole mechanism. A hollow post in the middle keeps the spring upright and guides the stem on its way down. It is also where the key finally stops, about four millimetres from the top. Much of the sound you hear when typing is the stem landing here."
+        },
+        {
+          "id": "board",
+          "name": "Circuit board",
+          "script": "Two metal pins connect the switch to the circuit board. A small chip scans every key hundreds of times a second, looking for closed circuits. It also waits a few thousandths of a second for the metal to stop bouncing. Otherwise, one press could appear on your screen as two letters."
+        }
+      ]
     }
   ]
 }

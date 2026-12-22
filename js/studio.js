@@ -39,10 +39,10 @@ export class Studio {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(28, 1, .1, 120);
     const key = this.key = new THREE.SpotLight(0xfff2e2, 420, 0, .5, .7, 2);
-    key.position.set(-5, 11, 7); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 5;
+    key.position.set(-5, 11, 7); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 7;
     key.shadow.camera.near = 4; key.shadow.camera.far = 30;
     const rim = new THREE.DirectionalLight(0xbcd2ff, 1.1); rim.position.set(6, 4, -8);
-    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .5, color: 0x000000 }));
+    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .4, color: 0x000000 }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true;
     // soft pool of darkness under the object, so it sits in the room even without shadow maps
     const c = document.createElement('canvas'); c.width = c.height = 128;

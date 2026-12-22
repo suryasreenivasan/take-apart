@@ -49,7 +49,7 @@ export class Viewer {
     this.studio.scene.add(root);
     this.e = this.eGoal = 0; this.focus = null; this.time = 0; this.hover = null;
     this.def.update?.(0, null, 0);
-    this.pose(); this.place(); this.settle();
+    this.pose(); this.turn(0); this.place(); this.settle();
     // compile both the solid and the see-through version of each material now, not on the first click
     const { renderer, scene } = this.studio, flip = on => this.parts.forEach(p => p.mats.forEach(m => { m.transparent = on || m.userData.transparent; m.needsUpdate = true; }));
     flip(true); await renderer.compileAsync(scene, this.camera).catch(() => {});
@@ -64,8 +64,11 @@ export class Viewer {
   }
   pose() {
     const tall = this.studio.w / this.studio.h < .85, p = (tall && this.def.tall) || this.def.wide || [0, 0, 0];
-    this.root.rotation.set(...p); this.root.updateMatrixWorld(true); this.isTall = tall;
+    const q = a => new THREE.Quaternion().setFromEuler(new THREE.Euler(a[0], a[1], a[2])).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a[3] || 0));
+    this.qApart = q(p); this.qRest = q(this.def.rest || p); this.isTall = tall;
   }
+  // An object can rest one way up and lie down as it comes apart, to suit the shape of the screen.
+  turn(k) { this.lie = k; this.root.quaternion.slerpQuaternions(this.qRest, this.qApart, ease(k)); }
 
   // ---------- state ----------
   setExplode(v) { this.eGoal = THREE.MathUtils.clamp(v, 0, 1); this.dragged = true; if (!this.focus) this.auto = true; this.place(); this.wake(); }
@@ -98,7 +101,7 @@ export class Viewer {
   reframe() {
     if (!this.root) return;
     this.pose();
-    const f = this.focus, pts = [], o = V(), q = this.root.quaternion;
+    const f = this.focus, pts = [], o = V(), q = this.qRest.clone().slerp(this.qApart, f ? 0 : ease(this.eGoal));
     const all = V(); let low = Infinity, wide = 0;
     for (const p of this.parts) {
       if (f && p !== f && !(f.frame || []).includes(p.id)) continue;
@@ -159,6 +162,7 @@ export class Viewer {
       if (Math.abs(p.op - p.opGoal) > .004) { p.op = damp(p.op, p.opGoal, 6, dt); moving = true; } else p.op = p.opGoal;
       this.fade(p);
     }
+    const lie = this.focus ? 0 : this.e; this.turn(Math.abs(lie - this.lie) < .002 ? lie : damp(this.lie, lie, this.focus || this.returning ? 5 : 30, dt)); if (this.lie !== lie) moving = true;
     this.returning = this.focus ? true : this.returning && moving && this.parts.some(p => p.at.distanceTo(p.goal) > .001);
     if (this.motion) this.time += dt;
     this.focusTime += this.motion ? dt : 0;
@@ -202,6 +206,7 @@ export class Viewer {
   settle() {
     this.e = this.eGoal; this.auto = true;
     for (const p of this.parts) { p.at.copy(this.focus ? p.goal : this.offsetFor(p, this.e, p.goal)); p.op = p.opGoal; p.obj.position.copy(p.home).add(p.at); this.fade(p); }
+    this.turn(this.focus ? 0 : this.e);
     const g = this.goal; this.controls.target.copy(g.target); this.camera.position.copy(g.target).addScaledVector(g.dir, g.dist);
     this.studio.offset.x = this.offsetGoal.x; this.studio.offset.y = this.offsetGoal.y; this.gy = g.low; this.gw = g.wide;
     this.moveCamera(0); this.auto = false; this.returning = false; this.root.updateMatrixWorld(true); this.wake();
