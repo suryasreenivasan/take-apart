@@ -60,6 +60,10 @@ def browser():
                 shape(b, o, ids, f"{w}x{h} {o['id']}")
             if o["id"] == "watch": watch(b)
             b.page("Emulation.setDeviceMetricsOverride", {"width": SIZES[0][0], "height": SIZES[0][1], "deviceScaleFactor": 1, "mobile": False})
+        # turn the screen while it is running: the camera has to find the object again
+        b.eval("takeApart.setExplode(1); takeApart.settle()"); b.page("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": False}); b.wait_for("takeApart.studio.w === 390", 10)
+        check(b.eval("(() => { const v = takeApart; for (let i = 0; i < 200; i++) v.step(.03); return v.controls.target.distanceTo(v.goal.target) < .05 && Math.abs(v.camera.position.distanceTo(v.controls.target) - v.goal.dist) < .1; })()"), "turning the screen re-aims the camera")
+        b.page("Emulation.setDeviceMetricsOverride", {"width": SIZES[0][0], "height": SIZES[0][1], "deviceScaleFactor": 1, "mobile": False}); b.wait_for(f"takeApart.studio.w === {SIZES[0][0]}", 10); b.eval("takeApart.settle()")
         playback(b, OBJECTS[-1])
         errs = list(dict.fromkeys(b.errors())); check(not errs, f"no console errors {errs[:3]}")
     finally: b.close(); s.shutdown()
@@ -110,13 +114,17 @@ WATCH = r"""(async () => {
   s = createSim(); let steps = 0, bad = 0, wrong = 0, still = 0, prev = s.beats, pb = s.balance;
   for (let i = 0; i < 6000; i++) { s.step(1 / 1800); if (s.beats < prev - 1e-9) bad++; if (s.beats > prev + 1e-12 && Math.min(Math.abs(s.balance), Math.abs(pb)) > BEAT.lift / 2 + 1e-9) wrong++; if (Math.sign(s.balance) !== Math.sign(pb)) steps++; if (s.phase === 'locked') still++; prev = s.beats; pb = s.balance; }
   ok(steps === 20 && near(s.beats, createSim().beats + 20, 1e-6), 'escape wheel makes one step per swing (20 in 20)'); ok(!bad && !wrong, 'it never runs back, and only moves while the ruby pin is in the fork'); ok(still / 6000 > .8, 'and stands still for most of each swing');
+  // the drawn shapes: no tooth may cut into a ruby, and a locked tooth must be resting against one
+  const { overlap } = await import('./js/objects/watch-sim.js'); s = createSim(); let deep = -1, loose = 0, locks = 0; const when = {};
+  for (let i = 0; i < 4000; i++) { s.step(1 / 6000); const d = overlap(s.escape, s.fork); deep = Math.max(deep, d); when[s.phase] = Math.max(when[s.phase] ?? -1, d); if (s.phase === 'locked') { locks++; if (d < -.004) loose++; } }
+  ok(deep < .004, `teeth never cut into the rubies (deepest ${JSON.stringify(when)}, a tooth is .12 tall)`); ok(locks > 3000 && !loose, `a locked tooth rests on a ruby (${loose} of ${locks} loose)`);
   // winding: both directions of swing add to the spring, a full spring slips, an empty one stops the watch
   for (const sign of [1, -1]) { s = createSim(); let g = 0, n = 0; for (let i = 0; i < 9000; i++) { const w = s.wound, b = s.barrel, r = s.rotor; s.step(.01); if (Math.sign(s.rotor - r) === sign) { n += Math.abs(s.rotor - r) / T; g += s.wound - w + Math.abs(s.barrel - b) / T; } } ok(near(n / g, N.reverser / N.rotor * N.reduction / N.reverserPinion * N.ratchet / N.reductionPinion, 1e-3) && near(n / g, 122.5, .2), `rotor swinging ${sign > 0 ? 'one way' : 'the other way'} winds, ${(n / g).toFixed(1)} turns to 1`); }
   s = createSim(); s.wound = SPRING.usable; run(s, 30, .05); ok(s.wound <= SPRING.usable && s.slip > 0, 'a full spring slips instead of overwinding');
   s = createSim(); s.wound = 0; const h = s.seconds; s.wrist = 0; s.step(1e-9); s.wound = 0; s.step(0); ok(s.seconds - h < .01, 'an empty spring stops the watch');
   ok(near(SPRING.usable * N.barrel / N.centrePinion, 42, .01), 'a full wind lasts 42 h');
   // and the model shows what the simulation says
-  const v = window.takeApart, g = v.def.api.sim; v.def.update(v.time + 3.3, null, 0); const by = v.byId, deep = (o, i) => o.children[i].rotation.y;
+  const v = window.takeApart, g = v.def.api.sim; v.def.update(v.time + 3.3, null, 0); const by = v.byId;
   ok(near(by.train.obj.children[0].rotation.y, g.centre) && near(by.train.obj.children[1].rotation.y, g.third) && near(by.train.obj.children[2].rotation.y, g.fourth) && near(by.escape.obj.children[0].rotation.y, g.escape) && near(by.fork.obj.children[0].rotation.y, g.fork), 'the drawn wheels follow the simulation');
   document.querySelector('#slow').click(); for (let i = 0; i < 200; i++) v.def.update(v.time + 3.3 + i * .02, null, 0); ok(near(g.rate, 1 / 12, 1e-3), 'slow motion slows the whole watch'); document.querySelector('#slow').click();
   document.querySelector('#follow').click(); ok(v.chain && v.byId.plate.opGoal < .2 && v.byId.train.opGoal === 1, 'follow the power fades everything outside the chain'); document.querySelector('#follow').click(); ok(!v.chain, 'and switches off again');

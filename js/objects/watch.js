@@ -1,6 +1,6 @@
 // Automatic watch: 21,600 beats an hour. watch-sim.js decides every angle; this file only draws the parts.
 import * as K from '../kit.js';
-import { N, MOD, AT, BEAT, SPRING, createSim } from './watch-sim.js';
+import { N, MOD, AT, SPRING, TOOTH, STONES, createSim } from './watch-sim.js';
 const { M, put, group, TAU } = K;
 const P = (x, a, r) => [x[0] + Math.cos(a) * r, x[1] + Math.sin(a) * r], deg = Math.PI / 180;
 const { C, B, T, F, E, FK, BAL, W, R1, R2, CW, MW, LINE, RE } = AT;
@@ -44,17 +44,18 @@ export default { build() {
   // --- escapement ---
   const escape = group(), ew = wheel(E); escape.add(ew);
   const tooth = []; // club teeth that lean the way the wheel turns
-  for (let i = N.escape; i > 0; i--) { const a = i / N.escape * TAU; tooth.push(P(C, a + .21, .3), P(C, a + .07, .315), P(C, a, RE * .985), P(C, a - .075, RE), P(C, a - .035, RE * .9), P(C, a - .06, .305)); }
+  for (let i = 0; i < N.escape; i++) { const a = i / N.escape * TAU, c = Math.cos(a), s = Math.sin(a); tooth.push(...[...TOOTH].reverse().map(([x, y]) => [x * c - y * s, x * s + y * c])); }
   const eh = [0, 1, 2, 3].map(i => K.circlePath(.075, ...P(C, i * TAU / 4 + .3, .18)));
   put(ew, K.plate(K.poly(tooth, ...eh), .05, { bevel: .006, crease: .4 }), pol, 0, .5); put(ew, K.gear(N.escapePinion, MOD.fourth, .16), pol, 0, .22); arbor(ew, -.08, .95, .03);
 
   const fork = group(), lever = group(); fork.add(lever); lever.position.set(...at(FK, 0));
   const D = LINE, back = D + Math.PI, lp = r => [Math.cos(D) * r, Math.sin(D) * r];
-  const armTip = s => { const q = P(E, LINE + s * 30 * deg, RE + .015); return [q[0] - FK[0], q[1] - FK[1]]; }, bar = (a, b, w0, w1) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2; return K.poly([P(a, t, w0), P(a, t + Math.PI, w0), P(b, t + Math.PI, w1), P(b, t, w1)]); };
-  for (const s of [-1, 1]) {
-    const q = armTip(s), dir = Math.atan2(q[1], q[0]);
-    put(lever, K.plate(bar([0, 0], P(q, dir, .02), .055, .038), .05, { bevel: .008 }), pol, 0, .5);
-    const j = put(lever, K.box(.055, .06, .15, .006), ruby, ...at(P(q, back + Math.PI, .015), .5)); j.rotation.y = back + s * .16 + Math.PI / 2;
+  const bar = (a, b, w0, w1) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2; return K.poly([P(a, t, w0), P(a, t + Math.PI, w0), P(b, t + Math.PI, w1), P(b, t, w1)]); };
+  for (const st of STONES) {
+    const back2 = [(st[2][0] + st[3][0]) / 2, (st[2][1] + st[3][1]) / 2], mid = [st[0][0] * .3 + back2[0] * .7, st[0][1] * .3 + back2[1] * .7], up = Math.atan2(st[0][1] - st[3][1], st[0][0] - st[3][0]);
+    put(lever, K.plate(bar([0, 0], mid, .055, .04), .045, { bevel: .008 }), pol, 0, .5);
+    put(lever, K.plate(bar(P(back2, up, -.012), P(back2, up, .075), .043, .038), .05, { bevel: .006 }), pol, 0, .5); // the slot that grips the ruby
+    put(lever, K.plate(K.poly(st), .062, { bevel: .003 }), ruby, 0, .5);
   }
   put(lever, K.plate(bar([0, 0], lp(.42), .045, .026), .05, { bevel: .008 }), pol, 0, .5);
   for (const s of [-1, 1]) put(lever, K.plate(bar(P(lp(.4), D + Math.PI / 2, s * .022), P(lp(.53), D + Math.PI / 2, s * .06), .02, .012), .05, { bevel: .005 }), pol, 0, .5);
@@ -100,9 +101,9 @@ export default { build() {
   put(ratchet, K.gear(N.ratchet, MOD.ratchet, .08, [], { bevel: .012 }), flatSteel(), 0, 1.18); screw(ratchet, C, 1.24, .16);
   put(redu, spoked(N.reduction, MOD.reduction, .05, .16), gilt, 0, 1.3); put(redu, K.gear(N.reductionPinion, MOD.ratchet, .1), pol, 0, 1.19); arbor(redu, 1.06, 1.58);
   for (let i = 0; i < 2; i++) {
-    put(rev[i], spoked(N.reverser, MOD.rotor, .06, .34, 6), red, 0, 1.43); put(rev[i], K.cyl(.34, .03, .3, { seg: 40, chamfer: .005 }), red, 0, 1.47);
+    put(rev[i], K.gear(N.reverser, MOD.rotor, .06, [K.circlePath(.37), ...[0, 1, 2, 3, 4, 5].map(k => K.circlePath(.055, ...P(C, k * TAU / 6, .45)))], { bevel: .006 }), red, 0, 1.43);
     put(pin[i], K.gear(N.reverserPinion, MOD.reduction, .1), pol, 0, 1.3); put(pin[i], K.gear(10, .042, .05), pol, 0, 1.43); arbor(pin[i], 1.06, 1.58);
-    for (const s of [0, 1]) { const c = P(C, s * Math.PI + .5, .285), l = put(rev[i], K.plate(K.poly([[-.03, -.03], [.13, -.075], [.15, -.05], [.03, .04]]), .045, { bevel: .006 }), flatSteel(), ...at(c, 1.43)); l.rotation.y = s * Math.PI + 2.35; }
+    for (const s of [0, 1]) { const c = P(C, s * Math.PI + .5, .335), l = put(rev[i], K.plate(K.poly([[-.03, -.03], [.13, -.075], [.15, -.05], [.03, .04]]), .045, { bevel: .006 }), flatSteel(), ...at(c, 1.43)); l.rotation.y = s * Math.PI + 2.35; }
   }
   // the click: a sprung catch that lets the ratchet wheel turn one way only
   const cp = P(B, 80 * deg, 1.12); put(wind, K.plate(K.poly([P(cp, 0, .09), P(cp, 90 * deg, .09), P(cp, 170 * deg, .1), P(B, 98 * deg, .9), P(B, 95 * deg, .87), P(cp, -90 * deg, .09)]), .07, { bevel: .01 }), blue, 0, 1.18); screw(wind, cp, 1.24, .07);
@@ -120,7 +121,7 @@ export default { build() {
   const rotor = group(), swing = group(), autoB = group(); rotor.add(swing, autoB);
   const sector = (r0, r1, a0, a1, n = 60) => { const p = []; for (let i = 0; i <= n; i++) p.push(P(C, a0 + (a1 - a0) * i / n, r1)); for (let i = n; i >= 0; i--) p.push(P(C, a0 + (a1 - a0) * i / n, r0)); return p; };
   const rotMat = plateMat('stripes', [1.1, 1.1], { color: 0xc9c6bf });
-  put(swing, K.plate(K.poly(sector(.42, 2.42, -92 * deg, 92 * deg), ...[-60, -20, 20, 60].map(a => K.polyPath(sector(.85, 1.95, (a - 14) * deg, (a + 14) * deg, 14)))), .07, { bevel: .015, crease: .5 }), rotMat, 0, 1.76);
+  put(swing, K.plate(K.poly(sector(.42, 2.42, -92 * deg, 92 * deg), ...[-56, 0, 56].map(a => K.polyPath(sector(1.95, 2.12, (a - 21) * deg, (a + 21) * deg, 20)))), .07, { bevel: .015, crease: .5 }), rotMat, 0, 1.76);
   put(swing, K.plate(K.poly(sector(2.34, 2.92, -93 * deg, 93 * deg)), .3, { bevel: .03, crease: .5 }), M.brushed({ color: 0x9b958c, roughness: .4 }), 0, 1.74);
   const bear = K.bearing(.17, .44, .1, 7); bear.g.position.y = 1.76; swing.add(bear.outer); bear.outer.position.y = bear.cage.position.y = bear.inner.position.y = 1.76; rotor.add(bear.cage); autoB.add(bear.inner);
   put(swing, K.gear(N.rotor, MOD.rotor, .12, [K.circlePath(.1)]), pol, 0, 1.43); put(swing, K.cyl(.36, .025, .1), pol, 0, 1.685); put(swing, K.cyl(.19, .2, .1), pol, 0, 1.58); put(autoB, K.cyl(.09, .72, 0, { seg: 24 }), pol, 0, 1.42); screw(autoB, C, 1.83, .15);
@@ -142,21 +143,22 @@ export default { build() {
   // --- case: band, lugs and front crystal; the back is its own part ---
   const casing = group(), caseMat = () => M.brushed({ color: 0xc8cace, roughness: .34 });
   put(casing, K.lathe([[3.2, -1.02], [3.02, -1.02], [3.02, -1.22], [3.3, -1.26], [3.72, -.86], [3.78, -.5], [3.78, 1.55], [3.62, 1.82], [3.2, 1.82]], { closed: true, seg: 128, chamfer: .03 }), caseMat());
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const l = put(casing, K.wall(K.poly([[-.9, -.62], [.2, -.62], [1.05, -.1], [1.2, .5], [.95, .72], [.5, .4], [-.9, .62]]), .55, { bevel: .06, crease: .6 }), caseMat(), sx * 1.75, .55, sz * 3.35); l.rotation.set(0, sz > 0 ? -Math.PI / 2 : Math.PI / 2, 0); l.scale.y = -1 * -1; }
+  const lug = K.wall(K.poly([[-.62, -.55], [-.1, -.5], [.45, -.22], [.95, .3], [1.22, .95], [1.2, 1.2], [1.0, 1.24], [.7, 1.0], [.2, .95], [-.62, 1.0]]), .62, { bevel: .09, crease: .7 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(casing, lug, caseMat(), sx * 1.72, .3, sz * 3.35, 0, -sz * Math.PI / 2, 0);
   put(casing, K.lathe([[0, -1.2], [2.6, -1.18], [3.02, -1.1], [3.02, -1.02], [0, -1.08]], { seg: 96, chamfer: .01 }), M.glass(0xdfe8ff, { opacity: .1 }));
   const rear = group(); put(rear, K.lathe([[2.75, 1.98], [3.3, 1.98], [3.5, 2.06], [3.5, 2.2], [3.2, 2.3], [2.75, 2.24]].map(([r, y]) => [r, y - .12]), { closed: true, seg: 128, chamfer: .02 }), caseMat());
   put(rear, K.cyl(2.76, .07, 0, { seg: 96, chamfer: .01 }), M.glass(0xdfe8ff, { opacity: .1 }), 0, 1.99); put(rear, K.copies(K.box(.16, .12, .2, .02), K.around(6, 3.38, 2.11)), M.darkSteel());
 
   const fx = { barrel: K.spinArrow(1.3, 0xffb35c, 3.2) }; fx.barrel.position.set(...at(B, .5));
   // ---------- one simulation moves everything ----------
-  const sim = createSim(), noon = Math.PI / 2, START = [10, 9.6]; let last = 0, wasWound = -1, follow = false, glowAt = 0;
+  const sim = createSim(), noon = Math.PI / 2, START = [10, 9.6]; let last = 0, wasWound = -1, follow = false, glowAt = 0, lastFocus = null;
   const chain = [['Rotor', swing], ['Reversing wheels', ...rev, ...pin], ['Reduction wheel', redu], ['Ratchet wheel', ratchet], ['Mainspring and barrel', barrel], ['Centre wheel', centre], ['Third wheel', third], ['Fourth wheel', fourth],
     ['Escape wheel', ew], ['Pallet fork', lever], ['Balance', bw, hair], ['Motion works', motion, sweep], ['Hands', hh, mh, sh]];
   chain.forEach(([, ...objs]) => { const own = new Map(); objs.forEach(o => o.traverse(m => { if (m.isMesh) { if (!own.has(m.material)) own.set(m.material, m.material.clone()); m.material = own.get(m.material); } })); });
   const lamp = new K.THREE.Color(0xff8a1e), slowParts = ['escape', 'fork', 'balance'];
   const api = {
-    sim, chain: chain.map(c => c[0]), slow: false, now: -1,
-    follow(on) { follow = on; glowAt = 0; this.now = -1; },
+    sim, chain: chain.map(c => c[0]), slow: null, slowed: false, now: -1, // slow: null lets each part choose
+    follow(on) { follow = on; face.children.forEach(m => { if (m.isMesh) m.visible = !on; }); /* only the hands stay, so they show from behind */ glowAt = 0; this.now = -1; },
     solid: ['rotor', 'winding', 'barrel', 'train', 'escape', 'fork', 'balance', 'motion', 'dial'],
   };
   const draw = () => {
@@ -189,7 +191,8 @@ export default { build() {
     ],
     update(t, focus) {
       const dt = Math.max(0, t - last); last = t;
-      const want = api.slow || slowParts.includes(focus) ? 1 / 12 : 1; sim.rate += (want - sim.rate) * (1 - Math.exp(-6 * dt)); if (Math.abs(want - sim.rate) < .001) sim.rate = want;
+      if (focus !== lastFocus) { lastFocus = focus; if (api.slow === false) api.slow = null; }
+      api.slowed = api.slow ?? slowParts.includes(focus); const want = api.slowed ? 1 / 12 : 1; sim.rate += (want - sim.rate) * (1 - Math.exp(-6 * dt)); if (Math.abs(want - sim.rate) < .001) sim.rate = want;
       if (dt) sim.step(dt);
       draw();
       if (!follow && api.lit) { chain.forEach(([, ...o]) => o.forEach(q => q.traverse(m => m.isMesh && m.material.emissive?.setScalar(0)))); api.lit = false; }

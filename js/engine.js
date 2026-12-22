@@ -20,7 +20,7 @@ export class Viewer {
     this.studio.setTier('medium');
     this.loop = this.loop.bind(this);
     this.bindPointer();
-    new ResizeObserver(() => { if (!canvas.clientWidth) return; this.studio.resize(); this.reframe(); this.wake(); }).observe(canvas);
+    new ResizeObserver(() => { if (!canvas.clientWidth) return; this.studio.resize(); if (this.root && this.studio.w / this.studio.h < .85 !== this.isTall) this.freshView = this.auto = true; /* the screen was turned */ this.reframe(); this.wake(); }).observe(canvas);
   }
 
   // ---------- loading ----------

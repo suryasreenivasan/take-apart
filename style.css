@@ -116,3 +116,4 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #extra p { margin: 0; padding: .2rem .8rem .35rem; flex-basis: 100%; font-size: .9rem; color: var(--dim); }
 .focused #follow, .focused #status { display: none; } #extra[hidden] { display: none; }
 @media (max-width: 860px), (max-aspect-ratio: 85/100) { #extra { top: 9.2rem; right: auto; left: 1rem; } .focused #extra { top: 4.4rem; } }
+@media (min-width: 861px) { #parts.long button { padding-block: .27rem; } }

@@ -34,6 +34,7 @@ const go = pid => { location.hash = `#/${object.id}${pid ? '/' + pid : ''}`; };
 async function openObject(o) {
   const mine = ++loadId; ready = false; closePart(); object = o; $('loading').className = ''; $('loading').lastElementChild.textContent = 'Setting up the bench'; $('extra').hidden = true;
   $('title').textContent = o.title; $('tagline').textContent = o.tagline; document.title = `${o.title} · Take Apart`;
+  $('parts').classList.toggle('long', o.parts.length > 10);
   $('parts').replaceChildren(...o.parts.map(p => {
     const li = document.createElement('li'), b = document.createElement('button'); b.textContent = p.name; b.dataset.id = p.id;
     b.onclick = () => go(p.id); b.onmouseenter = b.onfocus = () => ready && viewer.setHover(p.id); b.onmouseleave = b.onblur = () => ready && viewer.setHover(null);
@@ -73,10 +74,11 @@ let said = '';
 function extras() {
   const a = viewer.def?.api; if (!a) return;
   const s = a.now >= 0 && viewer.chain && !focus ? a.chain[a.now] : `Spring ${Math.round(a.sim.wound / 6.3 * 100)}% wound`;
+  if ($('slow').getAttribute('aria-pressed') !== String(a.slowed)) $('slow').setAttribute('aria-pressed', a.slowed);
   if (s !== said) $('status').textContent = said = s;
 }
 function resetExtras() { $('extra').hidden = !viewer.def?.api; $('slow').setAttribute('aria-pressed', false); $('follow').setAttribute('aria-pressed', false); extras(); }
-$('slow').onclick = () => { const a = viewer?.def?.api; if (!a) return; a.slow = !a.slow; $('slow').setAttribute('aria-pressed', a.slow); viewer.wake(); };
+$('slow').onclick = () => { const a = viewer?.def?.api; if (!a) return; a.slow = !a.slowed; a.slowed = a.slow; extras(); viewer.wake(); };
 $('follow').onclick = () => { const a = viewer?.def?.api; if (!a) return; const on = !viewer.chain; a.follow(on); viewer.setChain(on ? a.solid : null); $('follow').setAttribute('aria-pressed', on); if (on && viewer.eGoal < .5) apart(1); };
 
 // Tell the camera how much of the screen the panels cover.
@@ -84,8 +86,8 @@ function layout() {
   if (!viewer) return;
   const small = matchMedia('(max-width: 860px), (max-aspect-ratio: 85/100)').matches, squat = matchMedia('(max-height: 500px) and (min-aspect-ratio: 1/1)').matches, h = innerHeight, w = innerWidth;
   viewer.setInsets(focus
-    ? squat ? { l: 10, r: w * .48, t: 20, b: 20 } : small ? { l: 14, r: 14, t: 66, b: Math.min(h * .46, $('card').offsetHeight || h) + 14 } : { l: 30, r: 420, t: 70, b: 30 }
-    : squat ? { l: 220, r: 10, t: 50, b: 70 } : small ? { l: 16, r: 16, t: 150, b: 150 } : { l: 285, r: 40, t: 70, b: 95 });
+    ? squat ? { l: 10, r: w * .48, t: 20, b: 20 } : small ? { l: 14, r: 14, t: $('extra').hidden ? 66 : 116, b: Math.min(h * .46, $('card').offsetHeight || h) + 14 } : { l: 30, r: 420, t: 70, b: 30 }
+    : squat ? { l: 220, r: 10, t: 50, b: 70 } : small ? { l: 16, r: 16, t: $('extra').hidden ? 150 : 232, b: 150 } : { l: 285, r: 40, t: 70, b: 95 });
 }
 
 // ---------- slider ----------

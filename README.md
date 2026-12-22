@@ -4,7 +4,7 @@ Ten everyday machines in 3D that you can pull to pieces. Drag the slider to take
 
 ![A gearbox, a quadcopter and a hard disk coming apart](assets/take-apart.gif)
 
-**The machines:** planetary gearbox, mechanical watch, camera lens, mechanical keyboard switch, single-cylinder four-stroke engine, brushed DC motor, hard disk drive, mecanum wheel module, quadcopter and wireless headphones. That is 82 parts, and each one has its own animation, script and voice-over.
+**The machines:** planetary gearbox, automatic watch, camera lens, mechanical keyboard switch, single-cylinder four-stroke engine, brushed DC motor, hard disk drive, mecanum wheel module, quadcopter and wireless headphones. That is 87 parts, and each one has its own animation, script and voice-over.
 
 ![The planet gears, isolated, with their script](assets/part.webp)
 
@@ -38,6 +38,10 @@ Captions are always on, and each word lights up as it is spoken. Nothing plays b
 - **One engine, one file per machine.** `js/engine.js` handles exploding, picking, isolating and the camera. A file in `js/objects/` only describes parts: a mesh, where it goes when apart, how to look at it, and how it moves. Each loads when you open it.
 - **One source for the words.** `data/scripts.json` holds every script. The captions show it and `dev/make_audio.py` speaks it, so the two cannot drift apart.
 
+## The automatic watch
+
+The watch is one working simulation, not a set of separate loops. The rotor swings, two reversing wheels turn that into one direction, the spring winds, and the spring drives the gears down to the escapement and the hands. Every speed comes from the tooth counts in `js/objects/watch-sim.js`. **Slow motion** runs it at one twelfth speed so you can see the rubies catch the teeth, and **Follow the power** lights up the chain from the rotor to the hands. [docs/automatic-watch.md](docs/automatic-watch.md) has the sources, the sums, and what was simplified.
+
 ## The voice
 
 The voice-overs are stand-ins, made with a voice built into Windows (Microsoft Mark). It gives a time for each word, which drives the highlighting. To use a better one, add a function to `ENGINES` in `dev/make_audio.py` that returns the audio and word times, then run:
@@ -54,7 +58,7 @@ Only scripts that changed are rendered again. It needs ffmpeg.
 python dev/test.py
 ```
 
-About 30 seconds in a headless Edge, at desktop and phone sizes. It checks that every part can be hit by a ray in the exploded view, isolates, and has a script, audio and timings that match its caption; that slider 0 puts every part exactly back; and that a real voice-over lights the right word, pauses, replays and stops.
+About 40 seconds in a headless Edge, at desktop and phone sizes. It checks that every part can be hit by a ray in the exploded view, isolates, and has a script, audio and timings that match its caption; that slider 0 puts every part exactly back; and that a real voice-over lights the right word, pauses, replays and stops. For the watch it also checks the speed of all three hands, every pair of gears, the escapement and the winding.
 
 `dev/make_thumbs.py`, `dev/make_gif.py` and `dev/shot.py` make the pictures.
 

@@ -30,6 +30,27 @@ const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
 const mesh = (Na, ta, Nb, phi) => phi + Math.PI + (Na * (phi - ta) - Math.PI) / Nb;
 // How far the fork is pushed over by the ruby pin at balance angle a (the pin works like one tooth of a gear).
 const push = a => Math.atan2(BEAT.roller * Math.sin(a), BEAT.reach - BEAT.roller * Math.cos(a)), BANK = push(BEAT.lift / 2);
+// The escapement's touching shapes, from the wheel centre. A tooth leads with its tip; each ruby has a face that
+// stops the tooth, then a sloped end that the tooth pushes on. Depths follow from how far the fork swings.
+const TOOTH_LEAD = .075, UNLOCK = .2, LETGO = .92, RE = AT.RE, arm = RE * Math.tan(30 * deg), travel = 2 * arm * Math.sin(BANK);
+export const TOOTH = [[.21, .3], [.07, .315], [0, RE * .985], [-TOOTH_LEAD, RE], [-.035, RE * .9], [-.06, .305]].map(([a, r]) => [Math.cos(a) * r, Math.sin(a) * r]);
+export const STONES = [1, -1].map(side => { // corner that locks, corner that lets go, then the back end; relative to the fork's own arbor
+  const th = AT.LINE + side * 30 * deg, wide = 2 * Math.PI / N.escape / 2 * .86 - TOOTH_LEAD, lock = P(AT.E, th, RE + travel / 2 - UNLOCK * travel), go = P(AT.E, th - wide, RE + travel / 2 - LETGO * travel);
+  const out = th - .1, far = q => P(q, out, .13); return [lock, go, far(go), far(lock)].map(q => [q[0] - AT.FK[0], q[1] - AT.FK[1]]);
+});
+const spin = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+// How deep a point sits inside a convex outline (negative = outside).
+const inside = (q, p) => { let area = 0, d = Infinity; const c = p.map((a, i) => { const b = p[(i + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; return ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1]); }); for (const v of c) d = Math.min(d, v * Math.sign(area)); return d; };
+// Deepest overlap between any tooth tip and either ruby, for given wheel and fork angles.
+export function overlap(escape, fork) {
+  let most = -1; const st = STONES.map(p => p.map(q => { const v = spin(q, fork); return [v[0] + AT.FK[0] - AT.E[0], v[1] + AT.FK[1] - AT.E[1]]; }));
+  for (let k = 0; k < N.escape; k++) for (const c of [2, 3]) { const q = spin(TOOTH[c], escape + k * TAU / N.escape); for (const p of st) most = Math.max(most, inside(q, p)); }
+  return most;
+}
+const wheelAt = beats => AT.LINE - 30 * deg + TOOTH_LEAD - beats * TAU / (2 * N.escape);
+// How far the wheel can turn (in half teeth) before a tooth meets a ruby, for each position of the fork: solved once from the shapes.
+const FREE = [1, -1].map(up => { let was = 0; return Array.from({ length: 121 }, (_, i) => { const p = i / 120, fork = -up * BANK * (2 * p - 1), k = up > 0 ? -1 : 0; if (p < UNLOCK) return 0; let g = was; while (g < 1 && overlap(wheelAt(k + g + .005), fork) < .001) g += .005; return was = Math.min(1, g); }); });
+const free = (up, p) => { const f = FREE[up > 0 ? 0 : 1], x = p * 120, i = Math.min(119, Math.floor(x)); return p >= 1 ? 1 : f[i] + (f[i + 1] - f[i]) * (x - i); };
 // A wrist never moves evenly, so the rotor swings by a mix of slow waves.
 export const swing = t => 2.7 * Math.sin(t * .95) + 1.6 * Math.sin(t * .41) + .5 * Math.sin(t * 2.3);
 
@@ -57,10 +78,10 @@ export function createSim() {
     const a = Math.min(BEAT.lift / 2, Math.max(-BEAT.lift / 2, up * s.balance)); // swing through the middle, always seen as minus to plus
     const over = push(a) / BANK; s.fork = -up * BANK * over;
     // first unlock, then the tooth slides along the ruby and pushes, then it drops on to the other ruby
-    const p = (over + 1) / 2, go = p < .2 ? 0 : p < .92 ? (p - .2) / .72 * .86 : .86 + (p - .92) / .08 * .14;
-    s.phase = p <= 0 || p >= 1 ? 'locked' : p < .2 ? 'unlock' : p < .92 ? 'impulse' : 'drop';
+    const p = (over + 1) / 2, go = Math.min(free(up, p), p < UNLOCK ? 0 : p < LETGO ? (p - UNLOCK) / (LETGO - UNLOCK) * .86 : .86 + (p - LETGO) / (1 - LETGO) * .14);
+    s.phase = p <= 0 || p >= 1 ? 'locked' : p < UNLOCK ? 'unlock' : p < LETGO ? 'impulse' : 'drop';
     s.beats = k - 1 + go;
-    s.escape = AT.LINE - 30 * deg - s.beats * TAU / (2 * N.escape);
+    s.escape = wheelAt(s.beats);
     s.fourth = mesh(N.escapePinion, s.escape, N.fourth, dir(AT.E, AT.F));
     s.third = mesh(N.fourthPinion, s.fourth, N.third, dir(AT.F, AT.T));
     s.centre = mesh(N.thirdPinion, s.third, N.centre, dir(AT.T, AT.C));
