@@ -32,7 +32,7 @@ async function route() {
 const go = pid => { location.hash = `#/${object.id}${pid ? '/' + pid : ''}`; };
 
 async function openObject(o) {
-  const mine = ++loadId; ready = false; closePart(); object = o; $('loading').className = ''; $('loading').lastElementChild.textContent = 'Setting up the bench';
+  const mine = ++loadId; ready = false; closePart(); object = o; $('loading').className = ''; $('loading').lastElementChild.textContent = 'Setting up the bench'; $('extra').hidden = true;
   $('title').textContent = o.title; $('tagline').textContent = o.tagline; document.title = `${o.title} · Take Apart`;
   $('parts').replaceChildren(...o.parts.map(p => {
     const li = document.createElement('li'), b = document.createElement('button'); b.textContent = p.name; b.dataset.id = p.id;
@@ -48,7 +48,7 @@ async function openObject(o) {
     console.error(err); $('loading').className = 'fail';
     $('loading').lastElementChild.textContent = 'This machine could not be drawn. Take Apart needs WebGL 2: try updating your browser or turning on hardware acceleration.'; object = null; return false;
   }
-  ready = true; layout(); viewer.settle(); slider(0); $('loading').className = 'done';
+  ready = true; resetExtras(); layout(); viewer.settle(); slider(0); $('loading').className = 'done';
   if (!reduced && !location.hash.split('/')[2]) setTimeout(() => { if (mine === loadId && !focus && viewer.eGoal === 0) apart(1); }, 1300);
   return true;
 }
@@ -63,10 +63,21 @@ function startViewer() {
     document.querySelectorAll('#parts button').forEach(b => b.classList.toggle('hot', b.dataset.id === id));
     if (id) { t.textContent = object.parts.find(p => p.id === id).name; t.style.transform = `translate(${Math.min(x + 16, innerWidth - t.offsetWidth - 8)}px, ${y + 18}px)`; }
   };
-  viewer.onframe = () => { if (viewer.e !== viewer.eGoal && !dragging) paint(viewer.e); };
+  viewer.onframe = () => { extras(); if (viewer.e !== viewer.eGoal && !dragging) paint(viewer.e); };
   addEventListener('resize', layout);
 }
 function quality(q) { viewer.fixedTier = q !== 'auto'; viewer.studio.setTier(q === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'medium') : q); viewer.wake(); }
+
+// Extra switches for machines that have them (the watch): slow motion and follow the power.
+let said = '';
+function extras() {
+  const a = viewer.def?.api; if (!a) return;
+  const s = a.now >= 0 && viewer.chain && !focus ? a.chain[a.now] : `Spring ${Math.round(a.sim.wound / 6.3 * 100)}% wound`;
+  if (s !== said) $('status').textContent = said = s;
+}
+function resetExtras() { $('extra').hidden = !viewer.def?.api; $('slow').setAttribute('aria-pressed', false); $('follow').setAttribute('aria-pressed', false); extras(); }
+$('slow').onclick = () => { const a = viewer?.def?.api; if (!a) return; a.slow = !a.slow; $('slow').setAttribute('aria-pressed', a.slow); viewer.wake(); };
+$('follow').onclick = () => { const a = viewer?.def?.api; if (!a) return; const on = !viewer.chain; a.follow(on); viewer.setChain(on ? a.solid : null); $('follow').setAttribute('aria-pressed', on); if (on && viewer.eGoal < .5) apart(1); };
 
 // Tell the camera how much of the screen the panels cover.
 function layout() {

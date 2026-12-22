@@ -54,13 +54,23 @@
     },
     {
       "id": "watch",
-      "title": "Mechanical watch",
-      "tagline": "No battery. Just a spring, let out one tick at a time.",
+      "title": "Automatic watch",
+      "tagline": "It winds itself every time you move your wrist.",
       "parts": [
+        {
+          "id": "case",
+          "name": "Case and crystal",
+          "script": "The case protects the movement from dust, water and knocks. The clear window over the dial is called the crystal. On many modern watches it is made of synthetic sapphire, which is very hard to scratch. The four curved arms are the lugs, and they hold the strap."
+        },
         {
           "id": "dial",
           "name": "Dial and hands",
           "script": "This is the only side most people ever see. Three hands share one centre. The hour hand turns twice a day, the minute hand once an hour, and the second hand once a minute. Everything behind this dial exists for one reason, to keep those three speeds exactly right."
+        },
+        {
+          "id": "motion",
+          "name": "Motion works",
+          "script": "These gears hide just under the dial. The small one in the middle turns once an hour and carries the minute hand. It drives the wheel beside it three times slower, and that drives the hour wheel four times slower again. Three times four is twelve, so the hour hand takes twelve hours to go around."
         },
         {
           "id": "plate",
@@ -68,14 +78,19 @@
           "script": "The main plate is the foundation of the movement. Every wheel pivots in it. The small red rings are jewels, made of synthetic ruby. They are not there for show. Ruby is extremely hard and can be polished very smooth, so steel pivots turn inside it for years with very little wear."
         },
         {
+          "id": "keyless",
+          "name": "Crown and stem",
+          "script": "An automatic watch can still be wound by hand. Turning the crown spins the stem, and a small pinion on it turns the crown wheel, which winds the spring. Pull the crown out, and a sliding pinion lets go of the winding gears, so the crown can set the hands instead. Before crowns, people wound watches with a separate key."
+        },
+        {
           "id": "barrel",
           "name": "Barrel and mainspring",
-          "script": "This is the watch's power source. Coiled inside the barrel is the mainspring, a long ribbon of springy steel. Winding the watch pulls it tight. As it slowly relaxes, it pushes the barrel around, and the teeth on the rim drive everything else. A full wind usually lasts between one and three days."
+          "script": "This is the watch's power source. Coiled inside the barrel is the mainspring, a long ribbon of springy steel. The rotor winds it from the middle, and as it relaxes it pushes the barrel around. When the spring is full, its outer end simply slips along the wall, so an automatic watch cannot be overwound."
         },
         {
           "id": "train",
           "name": "Gear train",
-          "script": "The barrel turns slowly but with a lot of force. The gear train trades that force for speed. The first wheel here turns once an hour. The next turns eight times faster, and the one after that turns once a minute. Each small gear, called a pinion, is driven by the large wheel before it."
+          "script": "The barrel turns slowly but with a lot of force. The gear train trades that force for speed. The centre wheel turns once an hour. The third wheel turns eight times faster, and the fourth wheel turns once a minute. Each small gear, called a pinion, is driven by the large wheel before it."
         },
         {
           "id": "escape",
@@ -90,7 +105,7 @@
         {
           "id": "balance",
           "name": "Balance and hairspring",
-          "script": "This is the heart of the watch. The balance wheel swings one way, and the fine hairspring pulls it back, over and over. Each swing takes almost exactly the same time, whether it is large or small. This one beats five times a second, eighteen thousand times an hour. Here, we have slowed it down."
+          "script": "This is the heart of the watch. The balance wheel swings one way, and the fine hairspring pulls it back, over and over. Each swing takes almost exactly the same time, whether it is large or small. This one beats six times a second, twenty-one thousand six hundred times an hour. Here, we have slowed it down."
         },
         {
           "id": "bridge",
@@ -99,8 +114,18 @@
         },
         {
           "id": "winding",
-          "name": "Winding gears and crown",
-          "script": "Turn the crown, and these gears carry that motion to the middle of the mainspring, tightening it. A small spring-loaded catch, called a click, stops the larger gear from slipping backward. The click is what makes that soft, rapid clicking when you wind a watch by hand. All of its energy comes from your fingers."
+          "name": "Automatic winding gears",
+          "script": "The rotor swings both ways, but the spring can only be wound one way. These two reversing wheels solve that. They turn against each other, and each has a tiny one-way clutch inside. Whichever way the rotor goes, one of them grips. The gears after them trade speed for force, about a hundred and twenty turns of the rotor for one turn of the spring."
+        },
+        {
+          "id": "rotor",
+          "name": "Rotor",
+          "script": "This half disc is what makes the watch automatic. Its rim is heavy, so gravity always pulls that side down. When your wrist moves, the watch turns around it, and the rotor swings on its ball bearing. Every swing, in either direction, sends a little energy to the spring. Walking around for the day is usually enough to keep it running."
+        },
+        {
+          "id": "back",
+          "name": "Case back",
+          "script": "The case back closes the watch from behind. Many are solid steel, but this one has a window, so you can see the rotor swing. The six notches are for a special key that screws the back on. A soft ring under the edge is squeezed as it tightens, and that keeps water out."
         }
       ]
     },

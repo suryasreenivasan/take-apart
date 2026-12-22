@@ -25,7 +25,7 @@ export class Viewer {
 
   // ---------- loading ----------
   async load(def) {
-    this.unload();
+    this.unload(); this.chain = null;
     const model = def.build(); model.update?.(0, null, 0, 0);
     const root = this.root = new THREE.Group(); this.def = { ...def, ...model };
     this.parts = model.parts.map(p => {
@@ -84,6 +84,7 @@ export class Viewer {
     this.focusTime = 0; this.auto = true; this.freshView = true; this.hover = null; this.place(); this.wake();
     if (this.reduced) this.settle();
   }
+  setChain(ids) { this.chain = ids; this.place(); this.wake(); if (this.reduced) this.settle(); }
   setMotion(on) { this.motion = on; this.wake(); }
   setInsets(i) { this.insets = i; this.reframe(); }
 
@@ -95,7 +96,7 @@ export class Viewer {
   place() {
     const f = this.focus, mates = f?.with || {};
     for (const p of this.parts) {
-      if (!f) { p.opGoal = 1; continue; }
+      if (!f) { p.opGoal = this.chain && !this.chain.includes(p.id) ? .09 : 1; continue; }
       p.opGoal = p === f ? 1 : mates[p.id] || 0;
       p.goal.copy(p === f || mates[p.id] ? f.explode : p.explode);
     }

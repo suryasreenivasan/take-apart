@@ -58,6 +58,7 @@ def browser():
             for w, h in SIZES:
                 b.page("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": False}); b.wait_for(f"takeApart.studio.w === {w}", 10)
                 shape(b, o, ids, f"{w}x{h} {o['id']}")
+            if o["id"] == "watch": watch(b)
             b.page("Emulation.setDeviceMetricsOverride", {"width": SIZES[0][0], "height": SIZES[0][1], "deviceScaleFactor": 1, "mobile": False})
         playback(b, OBJECTS[-1])
         errs = list(dict.fromkeys(b.errors())); check(not errs, f"no console errors {errs[:3]}")
@@ -89,6 +90,41 @@ def shape(b, o, ids, n):
         check(b.eval(f"(() => {{ const v = takeApart; v.settle(); return v.focus.id === '{p['id']}' && v.focus.op === 1 && isFinite(v.camera.position.x); }})()"), f"{n}/{p['id']}: isolates")
     b.eval(f"location.hash = '#/{o['id']}'"); b.wait_for("document.querySelector('#card').hidden", 10)
     check(b.eval(HOME) == [], f"{n}: slider at 0 returns every part exactly to its place")
+
+WATCH = r"""(async () => {
+  const { createSim, N, AT, MOD, BEAT, SPRING, swing } = await import('./js/objects/watch-sim.js'), T = Math.PI * 2, out = [], ok = (c, m) => out.push([!!c, m]), near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
+  // a whole beat at a time, so the escapement is at the same point of its cycle before and after
+  const run = (s, sec, dt) => { const a = { ...s }; for (let t = 0; t < sec - dt / 2; t += dt) s.step(dt); return a; };
+  let s = createSim(); s.wound = 6; let a = run(s, 60, 1 / 6); ok(near(s.sweep - a.sweep, T), 'seconds hand: 1 turn in 60 s');
+  s = createSim(); a = run(s, 3600, .5); ok(near(s.centre - a.centre, T, 1e-5), 'minute hand: 1 turn in 1 h'); ok(near(s.beats - a.beats, 21600, 1e-6), '21,600 beats in 1 h');
+  a = run(s, 43200, 1); ok(near(s.hour - a.hour, T, 1e-4), 'hour hand: 1 turn in 12 h'); ok(near(s.centre - a.centre, 12 * T, 1e-4), 'minute hand: 12 turns in 12 h');
+  const pairs = [['escape', N.escapePinion, 'fourth', N.fourth], ['fourth', N.fourthPinion, 'third', N.third], ['third', N.thirdPinion, 'centre', N.centre], ['centre', N.centrePinion, 'barrel', N.barrel], ['third', N.third, 'sweep', N.sweepPinion], ['centre', N.cannon, 'minute', N.minute], ['minute', N.minutePinion, 'hour', N.hour],
+    ['rotor', N.rotor, 'reverser1', N.reverser], ['reverser1', N.reverser, 'reverser2', N.reverser], ['reduction', N.reduction, 'pinion1', N.reverserPinion], ['reduction', N.reduction, 'pinion2', N.reverserPinion], ['ratchetAngle', N.ratchet, 'reduction', N.reductionPinion], ['ratchetAngle', N.ratchet, 'crownWheel', N.crownWheel]];
+  s = createSim(); for (let i = 0; i < 40; i++) s.step(.013); a = { ...s }; for (let i = 0; i < 70; i++) s.step(.011);
+  for (const [p, n, q, m] of pairs) { const u = s[p] - a[p], v = s[q] - a[q]; ok(Math.abs(u) > 1e-9 && u * v < 0 && near(u * n, -v * m, 1e-9), `${p} and ${q} turn opposite ways at ${n}:${m}`); }
+  // teeth really interleave: where two pitch circles touch, one gear shows a tooth and the other a gap
+  const at = { escape: 'E', fourth: 'F', third: 'T', centre: 'C', barrel: 'B', sweep: 'C', minute: 'MW', hour: 'C', rotor: 'C', reverser1: 'R1', reverser2: 'R2', reduction: 'W', pinion1: 'R1', pinion2: 'R2', ratchetAngle: 'B', crownWheel: 'CW' };
+  const mod = [MOD.fourth, MOD.third, MOD.centre, MOD.barrel, MOD.sweep, MOD.cannon, MOD.minute, MOD.rotor, MOD.rotor, MOD.reduction, MOD.reduction, MOD.ratchet, MOD.ratchet];
+  pairs.forEach(([p, n, q, m], i) => { const A = AT[at[p]], B = AT[at[q]], d = Math.atan2(B[1] - A[1], B[0] - A[0]), f = x => x - Math.floor(x), u = f((d - s[p]) * n / T), v = f(-(d + Math.PI - s[q]) * m / T); ok(near(f(u - v + .25), .75, 1e-6) , `${p} and ${q}: tooth meets gap`); ok(near(Math.hypot(B[0] - A[0], B[1] - A[1]), (n + m) * mod[i] / 2, 1e-9), `${p} and ${q}: pitch circles touch`); });
+  // escapement: exactly one half-tooth step per swing, only while the balance is near the middle, held still the rest of the time
+  s = createSim(); let steps = 0, bad = 0, wrong = 0, still = 0, prev = s.beats, pb = s.balance;
+  for (let i = 0; i < 6000; i++) { s.step(1 / 1800); if (s.beats < prev - 1e-9) bad++; if (s.beats > prev + 1e-12 && Math.min(Math.abs(s.balance), Math.abs(pb)) > BEAT.lift / 2 + 1e-9) wrong++; if (Math.sign(s.balance) !== Math.sign(pb)) steps++; if (s.phase === 'locked') still++; prev = s.beats; pb = s.balance; }
+  ok(steps === 20 && near(s.beats, createSim().beats + 20, 1e-6), 'escape wheel makes one step per swing (20 in 20)'); ok(!bad && !wrong, 'it never runs back, and only moves while the ruby pin is in the fork'); ok(still / 6000 > .8, 'and stands still for most of each swing');
+  // winding: both directions of swing add to the spring, a full spring slips, an empty one stops the watch
+  for (const sign of [1, -1]) { s = createSim(); let g = 0, n = 0; for (let i = 0; i < 9000; i++) { const w = s.wound, b = s.barrel, r = s.rotor; s.step(.01); if (Math.sign(s.rotor - r) === sign) { n += Math.abs(s.rotor - r) / T; g += s.wound - w + Math.abs(s.barrel - b) / T; } } ok(near(n / g, N.reverser / N.rotor * N.reduction / N.reverserPinion * N.ratchet / N.reductionPinion, 1e-3) && near(n / g, 122.5, .2), `rotor swinging ${sign > 0 ? 'one way' : 'the other way'} winds, ${(n / g).toFixed(1)} turns to 1`); }
+  s = createSim(); s.wound = SPRING.usable; run(s, 30, .05); ok(s.wound <= SPRING.usable && s.slip > 0, 'a full spring slips instead of overwinding');
+  s = createSim(); s.wound = 0; const h = s.seconds; s.wrist = 0; s.step(1e-9); s.wound = 0; s.step(0); ok(s.seconds - h < .01, 'an empty spring stops the watch');
+  ok(near(SPRING.usable * N.barrel / N.centrePinion, 42, .01), 'a full wind lasts 42 h');
+  // and the model shows what the simulation says
+  const v = window.takeApart, g = v.def.api.sim; v.def.update(v.time + 3.3, null, 0); const by = v.byId, deep = (o, i) => o.children[i].rotation.y;
+  ok(near(by.train.obj.children[0].rotation.y, g.centre) && near(by.train.obj.children[1].rotation.y, g.third) && near(by.train.obj.children[2].rotation.y, g.fourth) && near(by.escape.obj.children[0].rotation.y, g.escape) && near(by.fork.obj.children[0].rotation.y, g.fork), 'the drawn wheels follow the simulation');
+  document.querySelector('#slow').click(); for (let i = 0; i < 200; i++) v.def.update(v.time + 3.3 + i * .02, null, 0); ok(near(g.rate, 1 / 12, 1e-3), 'slow motion slows the whole watch'); document.querySelector('#slow').click();
+  document.querySelector('#follow').click(); ok(v.chain && v.byId.plate.opGoal < .2 && v.byId.train.opGoal === 1, 'follow the power fades everything outside the chain'); document.querySelector('#follow').click(); ok(!v.chain, 'and switches off again');
+  return JSON.stringify(out);
+})()"""
+
+def watch(b):
+    for c, m in json.loads(b.eval(WATCH)): check(c, "watch: " + m)
 
 if __name__ == "__main__":
     t0 = time.time(); crash = []

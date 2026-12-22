@@ -309,6 +309,19 @@ export function halo(size, color) {
   const map = canvasTexture('halo', 128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.18, 'rgba(255,255,255,.55)'); q.addColorStop(.5, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(size); s.isMesh = false; return s;
 }
+// A flat strip wound in the XZ plane that can change shape every frame. set(i => [angle, radius, thickness]).
+export function ribbon(n, h) {
+  const g = new THREE.BufferGeometry(), p = new Float32Array((n + 1) * 12), q = new Float32Array(p.length), idx = [];
+  for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + (k + 1) % 4; idx.push(a, b, a + 4, b, b + 4, a + 4); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setIndex(idx);
+  return { g, set(f) {
+    for (let i = 0; i <= n; i++) {
+      const [a, r, w] = f(i), c = Math.cos(a), s = -Math.sin(a);
+      for (let j = 0; j < 4; j++) { const o = (i * 4 + j) * 3, out = j === 1 || j === 2, up = j < 2, R = out ? r + w : r, d = out ? .8 : -.8; p[o] = c * R; p[o + 1] = up ? h / 2 : -h / 2; p[o + 2] = s * R; q[o] = c * d; q[o + 1] = up ? .6 : -.6; q[o + 2] = s * d; }
+    }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; if (!g.boundingSphere) g.computeBoundingSphere();
+  } };
+}
 // Curved arrow that shows a direction of rotation about y.
 export function spinArrow(r, color = 0xffb35c, sweep = 4.4, thick = .022) {
   const g = group(), m = M.glow(color, .85), pts = Array.from({ length: 40 }, (_, i) => { const a = i / 39 * sweep; return [Math.cos(a) * r, 0, -Math.sin(a) * r]; });
