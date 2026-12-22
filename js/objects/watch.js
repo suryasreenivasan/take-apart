@@ -9,7 +9,7 @@ const at = (p, y) => [p[0], y, -p[1]];
 
 export default { build() {
   const gilt = M.gold({ color: 0xd9b468, roughness: .3 }), pol = M.polished(), ruby = M.ruby(), blue = M.polished({ color: 0x1c2f8c, roughness: .2 });
-  const plateMat = (finish, rep, o) => M.polished({ color: 0xdcd8d0, roughness: .62, ...o, map: K.tex[finish](rep), roughnessMap: K.tex[finish](rep), bumpMap: K.tex[finish](rep), bumpScale: .3 });
+  const plateMat = (finish, rep, o) => M.polished({ color: 0xb9b6af, roughness: .62, ...o, map: K.tex[finish](rep), roughnessMap: K.tex[finish](rep), bumpMap: K.tex[finish](rep), bumpScale: .3 });
   const jewel = (g, p, y, r = .1) => { put(g, K.lathe([[.025, -.03], [r, -.03], [r, .03], [.05, .03]], { closed: true, seg: 32, chamfer: .012 }), ruby, ...at(p, y)); put(g, K.cyl(r + .035, .05, r, { seg: 36, chamfer: .01 }), gilt, ...at(p, y)); };
   const screw = (g, p, y, r = .1, m = blue) => { const s = group(); put(s, K.cyl(r, .07, 0, { seg: 32, chamfer: .015 }), m); put(s, K.box(r * 1.8, .02, r * .28, .003), M.black({ color: 0x050608 }), 0, .03, 0); s.position.set(...at(p, y)); s.rotation.y = p[0] * 7; g.add(s); };
   const spoked = (n, m, h, hub, spokes = 5) => {
@@ -96,7 +96,7 @@ export default { build() {
   for (let i = 0; i <= 90; i++) out.push(P(C, ab + .62 + (TAU - 1.24) * i / 90, Rb));
   for (let i = 0; i <= 40; i++) out.push(P(BAL, ab - 80 * deg - 200 * deg * i / 40, Rc)); // room for the balance to swing
   const win = (p, r) => K.circlePath(r, ...p);
-  const stripes = plateMat('stripes', [1.4, 1.4], { color: 0xf0ede6 });
+  const stripes = plateMat('stripes', [1.4, 1.4], { color: 0xc6c3bc });
   put(bridge, K.plate(K.poly(out, win(P(T, 95 * deg, .32), .28), win(P(C, -110 * deg, .5), .3), win(P(F, 30 * deg, .42), .2)), .16, { bevel: .03, curve: 40, crease: .5 }), stripes, 0, .86);
   for (const p of [C, T, F, E]) { if (Math.hypot(p[0] - BAL[0], p[1] - BAL[1]) > Rc + .1) jewel(bridge, p, .93, p === C ? .13 : .1); }
   for (const p of posts) screw(bridge, p, .97, .14);

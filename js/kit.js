@@ -52,11 +52,11 @@ const TEX = {
   }, { repeat: r }),
   // watchmaking finishes: striped bridges and overlapping polished spots
   stripes: r => canvasTexture('stripes', 256, 256, (g, w, h, R) => {
-    for (let x = 0; x < w; x++) { const k = (x % 64) / 64; for (let y = 0; y < h; y += 4) { g.fillStyle = gray(120 + k * 90 + R() * 22); g.fillRect(x, y, 1, 4); } }
+    for (let x = 0; x < w; x++) { const k = (x % 64) / 64; for (let y = 0; y < h; y += 4) { g.fillStyle = gray(178 + k * 50 + R() * 20); g.fillRect(x, y, 1, 4); } }
   }, { repeat: r }),
   perlage: r => canvasTexture('perlage', 256, 256, (g, w) => {
     g.fillStyle = gray(150); g.fillRect(0, 0, w, w); const s = 32;
-    for (let j = -1; j <= 9; j++) for (let i = -1; i <= 9; i++) for (let k = 14; k > 0; k -= 2) { g.beginPath(); g.arc(i * s + (j % 2 ? s / 2 : 0), j * s * .999, k * 1.35, 0, TAU); g.fillStyle = gray(k % 4 ? 200 : 120); g.fill(); }
+    for (let j = -1; j <= 9; j++) for (let i = -1; i <= 9; i++) for (let k = 14; k > 0; k -= 2) { g.beginPath(); g.arc(i * s + (j % 2 ? s / 2 : 0), j * s * .999, k * 1.35, 0, TAU); g.fillStyle = gray(k % 4 ? 214 : 168); g.fill(); }
   }, { repeat: r }),
   weave: r => canvasTexture('weave', 128, 128, (g, w) => {
     const n = 8, s = w / n;

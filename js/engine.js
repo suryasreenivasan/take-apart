@@ -65,11 +65,11 @@ export class Viewer {
   pose() {
     const tall = this.studio.w / this.studio.h < .85, p = (tall && this.def.tall) || this.def.wide || [0, 0, 0];
     const q = this.qOf ??= a => new THREE.Quaternion().setFromEuler(new THREE.Euler(a[0], a[1], a[2])).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a[3] || 0));
-    this.qApart = q(p); this.qRest = q(this.def.rest || p); this.isTall = tall;
+    this.qApart = q(p); this.qRest = q(this.def.rest || p); this.qOpen = q(this.def.rest || this.def.wide || p); this.isTall = tall;
   }
   // An object can rest one way up and lie down as it comes apart, to suit the shape of the screen.
   // While one part is open the object takes that part's own pose, if it has one.
-  heading(e) { const f = this.focus; return f ? (f.rest ? this.qOf(f.rest) : this.qRest) : this.qRest.clone().slerp(this.qApart, ease(e)); }
+  heading(e) { const f = this.focus; return f ? (f.rest ? this.qOf(f.rest) : this.qOpen) : this.qRest.clone().slerp(this.qApart, ease(e)); }
   turn() { this.root.quaternion.copy(this.heading(this.e)); }
 
   // ---------- state ----------
