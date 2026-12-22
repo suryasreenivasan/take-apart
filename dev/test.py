@@ -39,6 +39,7 @@ HOME = """(() => { const v = takeApart; v.setExplode(0); v.settle(); v.step(.016
 def browser(size):
     s, base = serve(); b = Browser(*size); tag = f"{size[0]}x{size[1]}"
     try:
+        b.page("Page.navigate", {"url": base + "LICENSE"}); time.sleep(.4); b.eval("localStorage.setItem('take-apart.quality', 'low')")  # geometry checks need no shadows
         for o in OBJECTS:
             open_object(b, base, o["id"]); ids = [p["id"] for p in o["parts"]]; n = f"{tag} {o['id']}"
             check(b.eval("takeApart.parts.map(p => p.id).sort().join()") == ",".join(sorted(ids)), f"{n}: model parts match the scripts")

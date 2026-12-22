@@ -233,7 +233,11 @@ export function loft(sections, { n = 24, crease = .7, capStart = true, capEnd = 
     }
     return p;
   });
-  const pos = [], uv = [], k = n * 4, tri = (...v) => v.forEach(q => { pos.push(...q); uv.push(q[0] + q[1] * .3, q[2] + q[1]); });
+  return skin(rings, { crease, capStart, capEnd });
+}
+// Stretch a surface over a list of closed outlines that all have the same number of points.
+export function skin(rings, { crease = .7, capStart = true, capEnd = true } = {}) {
+  const pos = [], uv = [], k = rings[0].length, tri = (...v) => v.forEach(q => { pos.push(...q); uv.push(q[0] + q[1] * .3, q[2] + q[1]); });
   for (let s = 0; s < rings.length - 1; s++) for (let i = 0; i < k; i++) { const j = (i + 1) % k, a = rings[s], b = rings[s + 1]; tri(a[i], a[j], b[i]); tri(b[i], a[j], b[j]); }
   const cap = (r, flip) => { const c = r.reduce((q, v) => [q[0] + v[0] / k, q[1] + v[1] / k, q[2] + v[2] / k], [0, 0, 0]); for (let i = 0; i < k; i++) { const j = (i + 1) % k; flip ? tri(c, r[j], r[i]) : tri(c, r[i], r[j]); } };
   if (capStart) cap(rings[0], true); if (capEnd) cap(rings.at(-1), false);

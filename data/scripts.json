@@ -286,6 +286,199 @@
           "script": "The rear cover holds the brushes in position and supports the other end of the shaft. Power enters here, through two metal tabs. Swap the wires over, and the current flows the other way, so the motor spins backward. That simple trick is how a cordless drill can both drive a screw and remove it."
         }
       ]
+    },
+    {
+      "id": "harddisk",
+      "title": "Hard disk drive",
+      "tagline": "A library on spinning mirrors, read from a hair's breadth away.",
+      "parts": [
+        {
+          "id": "cover",
+          "name": "Top cover",
+          "script": "This lid keeps the inside spotless. To the parts below, a single speck of dust is like a boulder on a race track. Drives are put together in filtered clean rooms, and then sealed with a gasket. In many of them, a tiny filtered hole lets the air pressure even out without letting any dust in."
+        },
+        {
+          "id": "platters",
+          "name": "Platters",
+          "script": "Your files live here. Each platter is a disc of aluminium or glass, polished like a mirror and coated with a magnetic film. The film holds billions of tiny magnetised spots, laid out in rings called tracks. In a typical desktop drive, the outer edge moves at about a hundred and thirty kilometres an hour."
+        },
+        {
+          "id": "spindle",
+          "name": "Spindle motor",
+          "script": "The spindle motor sits right inside the hub of the platters. A common desktop drive spins them at seven thousand two hundred turns a minute, for years on end. The shaft rides on a thin film of oil instead of metal balls. That makes it quieter, and stops tiny wobbles that would blur the tracks."
+        },
+        {
+          "id": "arm",
+          "name": "Actuator arm",
+          "script": "The arm swings the heads across the platters, from the outer edge to the inner tracks. All of its fingers move together, like a comb. It can jump to a new track and settle in around a hundredth of a second. The light alloy and the cut-outs keep it stiff, yet quick to start and stop."
+        },
+        {
+          "id": "heads",
+          "name": "Read and write heads",
+          "script": "At the tip of each finger is a head, smaller than a grain of rice. It never touches the disc. The spinning platter drags air along with it, and the head floats on that cushion, just a few billionths of a metre up. A human hair is more than ten thousand times thicker than that gap."
+        },
+        {
+          "id": "voicecoil",
+          "name": "Voice coil motor",
+          "script": "This is what moves the arm. A flat copper coil sits between very strong magnets. Send current one way, and the arm swings in. Reverse it, and the arm swings out. A loudspeaker moves its cone in the same way, which is why engineers call this part a voice coil."
+        },
+        {
+          "id": "base",
+          "name": "Base casting",
+          "script": "The base is a single block of cast aluminium, machined so that every part sits exactly where it should. It has to be stiff, because the tracks are extremely close together, and even a small vibration can push a head off course. It also draws heat away from the motor and the electronics."
+        },
+        {
+          "id": "board",
+          "name": "Controller board",
+          "script": "The board under the drive is a small computer. It keeps the motor at a steady speed, steers the arm, and turns faint magnetic signals back into ones and zeros. It also fixes small reading errors before you ever see them. A little memory holds recent data, so it can be sent again right away."
+        }
+      ]
+    },
+    {
+      "id": "mecanum",
+      "title": "Mecanum wheel",
+      "tagline": "A wheel that lets a robot slide sideways.",
+      "parts": [
+        {
+          "id": "rollers",
+          "name": "Rollers",
+          "script": "These rollers are the trick. Each one sits at forty-five degrees and spins freely. So when the wheel turns, it does not push straight ahead. It pushes along a diagonal. Put four of these wheels on a robot, spin each one the right way, and the diagonals add up to any direction, even straight sideways."
+        },
+        {
+          "id": "axles",
+          "name": "Roller axles",
+          "script": "Each roller spins on its own steel axle, set at an angle between the two side plates. The rollers have no motor. They only turn when the floor makes them. If an axle gets dirty or bent, its roller drags, and the robot will drift when it should be sliding cleanly to the side."
+        },
+        {
+          "id": "plates",
+          "name": "Side plates",
+          "script": "Two metal plates hold every roller at exactly the right angle. Look at the wheel from the side, and the rollers together form a nearly perfect circle, so the ride stays smooth as one hands over to the next. Wheels come in left-handed and right-handed versions, and a robot needs two of each."
+        },
+        {
+          "id": "hub",
+          "name": "Wheel hub",
+          "script": "The hub joins the wheel to its shaft. A clamping screw squeezes the hub around the shaft, so it can turn hard without slipping. The ring of screw holes spreads that force across the plates. When a robot suddenly changes direction, this small part takes the full twist of the motor."
+        },
+        {
+          "id": "shaft",
+          "name": "Hex shaft",
+          "script": "The shaft carries power from the gearbox to the wheel. It has six flat sides instead of being round, and there is a good reason for that. A round shaft relies on grip alone. Flat sides lock into a matching hole, so the wheel cannot slip, no matter how hard the motor pulls."
+        },
+        {
+          "id": "bearing",
+          "name": "Flanged bearing",
+          "script": "The robot's weight rests on the shaft, and this bearing passes that weight to the frame. Its balls let the shaft spin freely, while the thin lip, called a flange, stops the bearing from sliding through its hole. Without it, the shaft would rub on bare metal and waste the battery's energy."
+        },
+        {
+          "id": "frame",
+          "name": "Frame bracket",
+          "script": "This bracket is part of the robot's frame. The grid of evenly spaced holes lets a team bolt on motors, sensors or arms wherever they fit, without drilling. It also keeps all four wheels square to one another. If one wheel sits slightly crooked, the robot will slowly turn when it should go straight."
+        },
+        {
+          "id": "gearmotor",
+          "name": "Gear motor",
+          "script": "Every mecanum wheel needs its own motor, because every wheel must be able to turn at its own speed. To slide sideways, the wheels on each side of the robot spin in opposite directions. A gearbox on the front slows the motor down and adds torque, and a sensor at the back counts each turn."
+        }
+      ]
+    },
+    {
+      "id": "drone",
+      "title": "Quadcopter",
+      "tagline": "Four spinning blades, and a computer that never blinks.",
+      "parts": [
+        {
+          "id": "props",
+          "name": "Propellers",
+          "script": "Each propeller pushes air down, and the air pushes back, lifting the drone. Two of them spin clockwise, and two the other way. That is no accident. If all four turned the same way, the body would spin in the opposite direction. In pairs, those twists cancel out, and the drone holds still."
+        },
+        {
+          "id": "motors",
+          "name": "Brushless motors",
+          "script": "These motors are built inside out. The copper coils stay still in the middle, while the outer shell, lined with magnets, spins around them. Nothing rubs except the bearings, so they last a long time. To climb, all four speed up. To move forward, the rear pair pushes a little harder than the front."
+        },
+        {
+          "id": "canopy",
+          "name": "Canopy",
+          "script": "The canopy is the drone's skin. It keeps dust and wet grass away from the electronics, and gives the air a smooth shape to slide around. It is made very thin, because every gram counts. Extra weight makes the motors work harder all the time, and that means less time in the air."
+        },
+        {
+          "id": "controller",
+          "name": "Flight controller",
+          "script": "This board is the pilot you never see. A tiny sensor on it feels every tilt and turn, thousands of times a second. The computer beside it works out how to correct each one, and changes the speed of all four motors. No person could react that fast. Without it, the drone would flip over in moments."
+        },
+        {
+          "id": "esc",
+          "name": "Speed controllers",
+          "script": "A battery gives steady current, but these motors need current that keeps switching between three wires. That is the job of this board. Its electronic switches turn on and off thousands of times a second, pulling each motor around in tiny steps. Faster switching means a faster propeller."
+        },
+        {
+          "id": "frame",
+          "name": "Carbon fibre frame",
+          "script": "The frame has to be stiff and light at the same time. Carbon fibre is both. Thin strands of carbon are woven into cloth and set in hard resin. If the arms could bend, the motors would shake, and the sensors would mistake that shaking for real movement. A stiff frame flies smoothly."
+        },
+        {
+          "id": "battery",
+          "name": "Battery",
+          "script": "The battery is usually the heaviest single part. It uses lithium polymer cells, because they can release a lot of power very quickly. Hovering takes effort every second, so most small drones fly for well under forty minutes. A bigger battery holds more energy, but it also weighs more, so there is a limit."
+        },
+        {
+          "id": "camera",
+          "name": "Camera",
+          "script": "The camera looks out from the front, held in a small tilting mount. When the drone flies fast, its whole body leans forward, so the camera is tipped up to keep the horizon in view. Soft mounts soak up the buzz of the motors. Without them, straight lines in the video would wobble like jelly."
+        }
+      ]
+    },
+    {
+      "id": "headphones",
+      "title": "Headphones",
+      "tagline": "Electricity in, moving air out.",
+      "parts": [
+        {
+          "id": "cushion",
+          "name": "Ear cushion",
+          "script": "The cushion does more than feel soft. It seals the space around your ear. Deep notes need that seal, because low sounds leak away through even a small gap. If your headphones suddenly sound thin, worn cushions are often the reason. Inside is slow foam, which takes the shape of your head."
+        },
+        {
+          "id": "baffle",
+          "name": "Baffle",
+          "script": "The baffle is the wall that holds the driver. It keeps the front of the driver apart from the back. That matters, because when the front pushes air, the back pulls it. If the two could mix freely, they would partly cancel, and the bass would fade. The small holes let through just enough air to tune the sound."
+        },
+        {
+          "id": "diaphragm",
+          "name": "Diaphragm and voice coil",
+          "script": "This is the part that makes the sound. The diaphragm is a film of plastic thinner than paper, with a tiny coil of wire glued to the back. Music arrives as a changing current, and the coil moves with it, back and forth, up to thousands of times a second. Here, the movement is hugely exaggerated."
+        },
+        {
+          "id": "driver",
+          "name": "Driver magnet",
+          "script": "Behind the diaphragm sits a strong magnet. The coil hangs in a narrow ring-shaped gap, where the magnetic field is most intense. When current flows through the coil, the field pushes it one way. When the current reverses, it pushes the other way. It is a motor, but one that shakes instead of spinning."
+        },
+        {
+          "id": "board",
+          "name": "Battery and electronics",
+          "script": "Wireless headphones carry a small computer. It receives the music by radio, turns the numbers back into a smooth signal, and drives the coil. It can also cancel noise. Microphones listen to the outside world, and the chip plays the opposite wave, so the two meet at your ear and flatten each other."
+        },
+        {
+          "id": "shell",
+          "name": "Outer shell",
+          "script": "The shell closes the back of the ear cup. The space inside is not wasted. The air trapped there acts like a soft spring behind the diaphragm, and its size helps shape the bass. The tiny openings near the edge are for microphones, which pick up your voice, and the noise around you."
+        },
+        {
+          "id": "yoke",
+          "name": "Yoke and slider",
+          "script": "Everyone's head is a different shape, so the ear cups have to move. The yoke lets each cup tilt until it sits flat, and the metal slider sets the height. The tiny clicks you feel are small notches, holding the slider in place. A good fit keeps the seal, and the seal keeps the bass."
+        },
+        {
+          "id": "headband",
+          "name": "Headband",
+          "script": "Inside the headband is a strip of spring steel. It wants to close, and that gentle squeeze is what holds the headphones on. Too loose, and they slip. Too tight, and your head aches within the hour. The padding on top spreads the weight over a wide area, so no single spot takes all of it."
+        },
+        {
+          "id": "left",
+          "name": "Second ear cup",
+          "script": "The other side is a near mirror image. It has its own driver, because stereo sound needs two. Small differences between your ears tell your brain where a sound is coming from. In many wireless models, one side holds the battery and the other holds the main chip, joined by a thin cable through the headband."
+        }
+      ]
     }
   ]
 }
