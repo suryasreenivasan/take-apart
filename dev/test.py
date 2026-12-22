@@ -68,7 +68,7 @@ def playback(b, o):
     p = o["parts"][0]; T = json.loads((ROOT / f"data/timings/{o['id']}.json").read_text(encoding="utf-8"))[p["id"]]
     b.eval(f"location.hash = '#/{o['id']}/{p['id']}'"); b.wait_for("document.querySelector('#play').classList.contains('on')", 10)
     b.wait_for("document.querySelectorAll('#script .said').length > 4", 15)
-    q = "(() => { const w = [...document.querySelectorAll('#script span')]; return [w.findIndex(x => x.classList.contains('now')), new DOMMatrix(getComputedStyle(document.querySelector('#progress')).transform).a]; })()"
+    q = "(() => { const w = [...document.querySelectorAll('#script span')]; return [w.findIndex(x => x.classList.contains('now')), +document.querySelector('#progress').style.transform.slice(7, -1)]; })()"
     i, frac = b.eval(q); t = frac * T["dur"]; check(T["s"][i] <= t + .1 and (i + 1 >= len(T["s"]) or t <= T["s"][i + 1] + .1), f"the lit word is the spoken word (word {i} at {t:.2f} s)")
     b.eval("document.querySelector('#play').click()"); a = b.eval(q); time.sleep(.5); check(a == b.eval(q) and not b.eval("document.querySelector('#play').classList.contains('on')"), "pause holds the voice and the caption")
     b.eval("document.querySelector('#replay').click()"); time.sleep(.4); check(b.eval(q)[1] < a[1] and b.eval("document.querySelector('#play').classList.contains('on')"), "replay starts again from the beginning")
