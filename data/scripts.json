@@ -1,0 +1,56 @@
+{
+  "objects": [
+    {
+      "id": "gearbox",
+      "title": "Planetary gearbox",
+      "tagline": "Trades speed for torque in the space of a fist.",
+      "parts": [
+        {
+          "id": "adapter",
+          "name": "Motor adapter",
+          "script": "Everything starts here. This aluminium block bolts to the face of a motor and holds the gearbox exactly in line with the motor's shaft. Alignment matters. If the two were even slightly off centre, the gears would load unevenly, run hot, and wear out early."
+        },
+        {
+          "id": "sun",
+          "name": "Sun gear",
+          "script": "At the centre is the sun gear, clamped directly to the motor. It is small and it spins fast, with twenty-four teeth passing power outward in three directions at once. Each tooth has a curve called an involute, which keeps the motion perfectly steady as one tooth hands over to the next."
+        },
+        {
+          "id": "ring",
+          "name": "Ring gear",
+          "script": "Around everything sits the ring gear, with seventy-two teeth cut on the inside. It never moves. Because it is locked in place, the planets have something to push against, so instead of spinning on the spot they are forced to walk around it. In this gearbox, the ring is also the outer casing."
+        },
+        {
+          "id": "planets",
+          "name": "Planet gears",
+          "script": "Three planet gears sit between the sun and the ring. Each one does two things at the same time. It spins on its own axis, and it orbits the sun. Sharing the load between three gears is the secret of this design. It lets a small gearbox carry far more torque than a single pair of gears could."
+        },
+        {
+          "id": "bearings",
+          "name": "Pins and needle rollers",
+          "script": "Each planet turns on a hardened steel pin, surrounded by thin rollers called needles. A normal ball bearing would be too thick to fit inside the gear. Needles are slim, and they touch along their whole length instead of at a single point, so they can carry a heavy load in a very tight space."
+        },
+        {
+          "id": "carrier",
+          "name": "Carrier and output shaft",
+          "script": "The carrier collects the slow orbit of all three planets and turns it into output. The sun must turn four times for the carrier to turn once. Speed falls to a quarter, and torque rises almost four times, minus a few percent lost to friction. That trade is the whole point of the machine."
+        },
+        {
+          "id": "bearing",
+          "name": "Output bearing",
+          "script": "Wheels, belts and robot arms pull sideways on a shaft, not just around it. This ball bearing takes that sideways load. Eleven steel balls roll between two polished grooves, so the output shaft stays centred and turns freely, and the delicate gear teeth behind it never feel the pull."
+        },
+        {
+          "id": "cover",
+          "name": "Front cover",
+          "script": "The front cover closes the gearbox and grips the outside of the output bearing. A rubber lip seal presses lightly against the turning shaft. It keeps grease in and dust out. Grit is one of the worst enemies of a gear, because it grinds away the smooth surface that the teeth depend on."
+        },
+        {
+          "id": "bolts",
+          "name": "Through bolts",
+          "script": "Four long bolts pass through every layer and clamp the gearbox together. They do more than hold the lid on. The ring gear is pushed backward by the planets with real force, and the grip of these bolts is what stops it from turning. Undo them, and the whole machine slides apart, just like this."
+        }
+      ]
+    }
+  ]
+}

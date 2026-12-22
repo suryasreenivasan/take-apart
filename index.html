@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Take Apart: how everyday machines work, piece by piece</title>
+<meta name="description" content="Interactive 3D exploded views. Pull a machine apart, click any piece and hear how it works.">
+<meta name="theme-color" content="#121315">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191b1e'/%3E%3Cg fill='none' stroke='%23ffb35c' stroke-width='2.4'%3E%3Cellipse cx='16' cy='8' rx='8' ry='3'/%3E%3Cellipse cx='16' cy='16' rx='8' ry='3'/%3E%3Cellipse cx='16' cy='24' rx='8' ry='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<main id="gallery" hidden>
+  <header class="intro">
+    <h1>Take Apart</h1>
+    <p>Pick a machine and pull it to pieces. Click any part to see it work and hear what it does.</p>
+  </header>
+  <ul id="cards"></ul>
+  <footer>
+    <p>Every model is built from code in your browser. No downloaded models, no brands.</p>
+    <p><a href="https://github.com/suryasreenivasan/take-apart">Source on GitHub</a></p>
+  </footer>
+</main>
+
+<main id="viewer" hidden>
+  <canvas id="stage" tabindex="0" aria-label="3D view. Drag to rotate, scroll or pinch to zoom, click a part to open it."></canvas>
+  <div id="loading" role="status"><span></span><p>Setting up the bench</p></div>
+  <div id="tip" aria-hidden="true"></div>
+  <header class="bar">
+    <a class="glass pill" href="#/" id="home"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>All machines</a>
+    <div class="tools glass">
+      <button id="motion" aria-pressed="true" title="Moving parts (M)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3M4.7 4.7l2.1 2.1M13.2 13.2l2.1 2.1M15.3 4.7l-2.1 2.1M6.8 13.2l-2.1 2.1"/></svg><span class="sr">Moving parts</span></button>
+      <button id="mute" aria-pressed="false" title="Mute the voice (S)"><svg viewBox="0 0 20 20"><path d="M3.5 8v4h3l4 3.2V4.8L6.5 8z"/><path class="on" d="M13 7.5a3.6 3.6 0 0 1 0 5M15 5.2a6.8 6.8 0 0 1 0 9.6"/><path class="off" d="m13.2 8 4 4m0-4-4 4"/></svg><span class="sr">Mute the voice</span></button>
+      <label title="Picture quality"><span class="sr">Picture quality</span><select id="quality"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+    </div>
+  </header>
+  <div id="calm" class="glass" hidden><p>Your device asks for less motion, so the parts are holding still.</p><button id="calmgo">Play the animations</button></div>
+  <section id="about">
+    <h1 id="title"></h1><p id="tagline"></p>
+    <nav aria-label="Parts"><ol id="parts"></ol></nav>
+  </section>
+  <section id="card" class="glass" aria-labelledby="partname" hidden>
+    <p class="count" id="count"></p>
+    <h2 id="partname" tabindex="-1"></h2>
+    <p id="script"></p>
+    <div class="track" aria-hidden="true"><i id="progress"></i></div>
+    <div class="controls">
+      <button id="back" class="text" title="Back to all parts (Esc)"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>Back</button>
+      <button id="prev" title="Previous part"><svg viewBox="0 0 20 20"><path d="M14.5 5v10L7.5 10zM5.5 5v10"/></svg><span class="sr">Previous part</span></button>
+      <button id="play" class="main" title="Play or pause (Space)"><svg viewBox="0 0 20 20"><path class="p1" d="M7 4.8v10.4l8.4-5.2z"/><path class="p2" d="M7.2 5v10M12.8 5v10"/></svg><span class="sr" id="playlabel">Play</span></button>
+      <button id="next" title="Next part"><svg viewBox="0 0 20 20"><path d="M5.5 5v10l7-5zM14.5 5v10"/></svg><span class="sr">Next part</span></button>
+      <button id="replay" title="Replay (R)"><svg viewBox="0 0 20 20"><path d="M4.6 10a5.4 5.4 0 1 0 1.8-4M6.6 2.8v3.4H10"/></svg><span class="sr">Replay</span></button>
+    </div>
+  </section>
+  <div id="explode" class="glass">
+    <button id="toggle">Take apart</button>
+    <input id="slider" type="range" min="0" max="1000" value="0" aria-label="How far apart the pieces are">
+  </div>
+</main>
+<noscript><p style="padding:2rem">Take Apart needs JavaScript and WebGL.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
