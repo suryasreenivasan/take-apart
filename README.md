@@ -48,13 +48,15 @@ The watch is one working simulation, not a set of separate loops. The rotor swin
 
 ## The voice
 
-The voice-overs are stand-ins, made with a voice built into Windows (Microsoft Mark). It gives a time for each word, which drives the highlighting. To use a better one, add a function to `ENGINES` in `dev/make_audio.py` that returns the audio and word times, then run:
+The voice is Heart, from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a free AI voice with an open licence (Apache 2.0). It was run on a laptop, using [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). It says when each sound is spoken, and those times drive the word-by-word highlighting. `dev/kokoro_voice.py` also corrects a few words that are spelled one way and said two, like the spring that *winds* and the *wind* outside.
+
+To record again after changing a script, set up Kokoro as described at the top of `dev/kokoro_voice.py`, then run:
 
 ```
-python dev/make_audio.py --engine yours
+python dev/make_audio.py
 ```
 
-Only scripts that changed are rendered again. It needs ffmpeg.
+Only the parts whose text changed are recorded again. To use a different voice, add a function to `ENGINES` in `dev/make_audio.py`.
 
 ## Tests
 

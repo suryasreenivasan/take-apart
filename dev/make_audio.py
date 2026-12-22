@@ -6,7 +6,7 @@ text (or voice) changed are rendered again.
 To use another voice, write a function like windows_voice() below: it receives [(text, wav_path)] and
 returns, for each, a list of (character position in the text, start time in seconds). Then add it to ENGINES.
 
-  python dev/make_audio.py [--engine windows] [object ...]
+  python dev/make_audio.py [--engine kokoro|windows] [object ...]
 """
 import hashlib, json, re, subprocess, sys, tempfile, wave
 from pathlib import Path
@@ -19,7 +19,13 @@ def windows_voice(jobs):
     subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "dev/windows_voice.ps1"), "-Jobs", str(tmp / "jobs.json")], check=True)
     return [[(c[0], c[1]) for c in json.loads(Path(s["json"]).read_text(encoding="utf-8-sig"))] for s in spec]
 
-ENGINES = {"windows": ("Microsoft Mark (Windows built-in, stand-in)", windows_voice)}
+def kokoro_voice(jobs):
+    tmp = Path(tempfile.mkdtemp()); spec = [{"text": t, "wav": str(w), "json": str(tmp / f"{i}.json")} for i, (t, w) in enumerate(jobs)]
+    (tmp / "jobs.json").write_text(json.dumps(spec), encoding="utf-8")
+    subprocess.run([str(ROOT.parent / "take-apart-voice/venv/Scripts/python"), "-X", "utf8", str(ROOT / "dev/kokoro_voice.py"), str(tmp / "jobs.json")], check=True)
+    return [[tuple(c) for c in json.loads(Path(s["json"]).read_text(encoding="utf-8"))["cues"]] for s in spec]
+
+ENGINES = {"kokoro": ("Heart (Kokoro-82M)", kokoro_voice), "windows": ("Microsoft Mark (Windows built-in, stand-in)", windows_voice)}
 
 def digest(text, voice): return hashlib.sha1(f"{voice}|{text}".encode()).hexdigest()[:12]
 
@@ -36,7 +42,7 @@ def word_starts(text, cues, dur):
     return [round(t, 2) for t in s]
 
 def main():
-    args = sys.argv[1:]; engine = "windows"
+    args = sys.argv[1:]; engine = "kokoro"
     if "--engine" in args: i = args.index("--engine"); engine = args[i + 1]; del args[i:i + 2]
     voice, render = ENGINES[engine]
     for obj in json.loads((ROOT / "data/scripts.json").read_text(encoding="utf-8"))["objects"]:
