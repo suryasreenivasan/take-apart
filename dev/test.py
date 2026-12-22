@@ -59,8 +59,21 @@ def browser():
                 b.page("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": False}); b.wait_for(f"takeApart.studio.w === {w}", 10)
                 shape(b, o, ids, f"{w}x{h} {o['id']}")
             b.page("Emulation.setDeviceMetricsOverride", {"width": SIZES[0][0], "height": SIZES[0][1], "deviceScaleFactor": 1, "mobile": False})
+        playback(b, OBJECTS[-1])
         errs = list(dict.fromkeys(b.errors())); check(not errs, f"no console errors {errs[:3]}")
     finally: b.close(); s.shutdown()
+
+def playback(b, o):
+    """Really play one voice-over (muted browser): the lit word must be the one being spoken."""
+    p = o["parts"][0]; T = json.loads((ROOT / f"data/timings/{o['id']}.json").read_text(encoding="utf-8"))[p["id"]]
+    b.eval(f"location.hash = '#/{o['id']}/{p['id']}'"); b.wait_for("document.querySelector('#play').classList.contains('on')", 10)
+    b.wait_for("document.querySelectorAll('#script .said').length > 4", 15)
+    q = "(() => { const w = [...document.querySelectorAll('#script span')]; return [w.findIndex(x => x.classList.contains('now')), new DOMMatrix(getComputedStyle(document.querySelector('#progress')).transform).a]; })()"
+    i, frac = b.eval(q); t = frac * T["dur"]; check(T["s"][i] <= t + .1 and (i + 1 >= len(T["s"]) or t <= T["s"][i + 1] + .1), f"the lit word is the spoken word (word {i} at {t:.2f} s)")
+    b.eval("document.querySelector('#play').click()"); a = b.eval(q); time.sleep(.5); check(a == b.eval(q) and not b.eval("document.querySelector('#play').classList.contains('on')"), "pause holds the voice and the caption")
+    b.eval("document.querySelector('#replay').click()"); time.sleep(.4); check(b.eval(q)[1] < a[1] and b.eval("document.querySelector('#play').classList.contains('on')"), "replay starts again from the beginning")
+    b.eval("document.querySelector('#mute').click()"); check(b.eval("document.querySelector('#mute').getAttribute('aria-pressed')") == "true", "mute switches the voice off"); b.eval("document.querySelector('#mute').click()")
+    b.page("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape"}); b.wait_for("document.querySelector('#card').hidden && !document.querySelector('#play').classList.contains('on')", 5); check(True, "Escape goes back and stops the voice")
 
 def shape(b, o, ids, n):
     hits = b.eval(PICK)

@@ -52,8 +52,10 @@ export class Viewer {
     this.pose(); this.turn(); this.place(); this.settle();
     // compile both the solid and the see-through version of each material now, not on the first click
     const { renderer, scene } = this.studio, flip = on => this.parts.forEach(p => p.mats.forEach(m => { m.transparent = on || m.userData.transparent; m.needsUpdate = true; }));
-    flip(true); await renderer.compileAsync(scene, this.camera).catch(() => {});
-    flip(false); await renderer.compileAsync(scene, this.camera).catch(() => {});
+    // (a browser can stall this in a background tab, so never wait more than a few seconds)
+    const warm = () => Promise.race([renderer.compileAsync(scene, this.camera).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+    flip(true); await warm(); if (this.root !== root) return;
+    flip(false); await warm(); if (this.root !== root) return;
     this.running = true; this.last = performance.now(); this.wake(); requestAnimationFrame(this.loop);
   }
   unload() {

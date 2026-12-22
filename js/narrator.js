@@ -21,7 +21,7 @@ export class Narrator {
   toggle() { this.playing ? this.pause() : this.play(); }
   seek(t) { this.at = t; this.done = false; this.word = -1; if (this.silent) this.clock = performance.now() - t * 1000; else this.audio.currentTime = t; this.report(); }
   replay() { this.seek(0); this.play(); }
-  stop() { this.playing = false; this.audio.pause(); cancelAnimationFrame(this.raf); this.timing = null; }
+  stop() { this.playing = false; this.audio.pause(); cancelAnimationFrame(this.raf); this.timing = null; this.onstate?.(); }
   set muted(v) { this.audio.muted = v; }
   now() { return !this.silent ? this.audio.currentTime : this.playing ? (performance.now() - this.clock) / 1000 : this.at; }
   finish() { if (!this.timing) return; this.playing = false; this.done = true; this.report(this.timing.dur); this.onstate?.(); }

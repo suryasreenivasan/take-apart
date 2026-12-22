@@ -7,7 +7,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduced = store.get('motion') ? store.get('motion') === 'off' : calm;
 const data = await (await fetch('data/scripts.json')).json();
 const voice = new Narrator();
-let viewer, object, timings, focus = null, words = [], loadId = 0;
+let viewer, object, timings, focus = null, words = [], loadId = 0, ready = false;
 
 // ---------- gallery ----------
 for (const o of data.objects) {
@@ -18,24 +18,25 @@ for (const o of data.objects) {
 
 // ---------- routing: #/object/part ----------
 async function route() {
-  const [, oid, pid] = location.hash.split('/'), o = data.objects.find(x => x.id === oid);
+  const [, oid] = location.hash.split('/'), o = data.objects.find(x => x.id === oid);
   if (!o) {
     closePart(); viewer?.unload(); object = null; loadId++;
     $('viewer').hidden = true; $('gallery').hidden = false; document.title = 'Take Apart: how everyday machines work, piece by piece'; return;
   }
   $('gallery').hidden = true; $('viewer').hidden = false;
+  if (object === o && !ready) return; // still loading: the part in the address opens as soon as it is done
   if (object !== o && !await openObject(o)) return;
-  const p = o.parts.find(x => x.id === pid);
+  const now = location.hash.split('/')[2], p = o.parts.find(x => x.id === now);
   if (p) openPart(p); else if (focus) closePart();
 }
 const go = pid => { location.hash = `#/${object.id}${pid ? '/' + pid : ''}`; };
 
 async function openObject(o) {
-  const mine = ++loadId; closePart(); object = o; $('loading').className = ''; $('loading').lastElementChild.textContent = 'Setting up the bench';
+  const mine = ++loadId; ready = false; closePart(); object = o; $('loading').className = ''; $('loading').lastElementChild.textContent = 'Setting up the bench';
   $('title').textContent = o.title; $('tagline').textContent = o.tagline; document.title = `${o.title} · Take Apart`;
   $('parts').replaceChildren(...o.parts.map(p => {
     const li = document.createElement('li'), b = document.createElement('button'); b.textContent = p.name; b.dataset.id = p.id;
-    b.onclick = () => go(p.id); b.onmouseenter = b.onfocus = () => viewer?.setHover(p.id); b.onmouseleave = b.onblur = () => viewer?.setHover(null);
+    b.onclick = () => go(p.id); b.onmouseenter = b.onfocus = () => ready && viewer.setHover(p.id); b.onmouseleave = b.onblur = () => ready && viewer.setHover(null);
     li.append(b); return li;
   }));
   try {
@@ -47,7 +48,7 @@ async function openObject(o) {
     console.error(err); $('loading').className = 'fail';
     $('loading').lastElementChild.textContent = 'This machine could not be drawn. Take Apart needs WebGL 2: try updating your browser or turning on hardware acceleration.'; object = null; return false;
   }
-  layout(); viewer.settle(); slider(0); $('loading').className = 'done';
+  ready = true; layout(); viewer.settle(); slider(0); $('loading').className = 'done';
   if (!reduced && !location.hash.split('/')[2]) setTimeout(() => { if (mine === loadId && !focus && viewer.eGoal === 0) apart(1); }, 1300);
   return true;
 }
@@ -81,9 +82,9 @@ let dragging = false;
 function paint(v) { const s = $('slider'); s.value = Math.round(v * 1000); s.style.setProperty('--v', v * 100 + '%'); $('toggle').textContent = viewer.eGoal > .5 ? 'Put together' : 'Take apart'; s.setAttribute('aria-valuetext', `${Math.round(v * 100)}% apart`); }
 function slider(v) { viewer.setExplode(v); paint(v); }
 function apart(v) { dragging = false; viewer.playExplode(v); paint(viewer.e); }
-$('slider').oninput = e => { dragging = true; slider(e.target.value / 1000); };
+$('slider').oninput = e => { if (!ready) return; dragging = true; slider(e.target.value / 1000); };
 $('slider').onchange = () => { dragging = false; };
-$('toggle').onclick = () => apart(viewer.eGoal > .5 ? 0 : 1);
+$('toggle').onclick = () => ready && apart(viewer.eGoal > .5 ? 0 : 1);
 
 // ---------- one part ----------
 function openPart(p) {
@@ -122,10 +123,10 @@ function mute(v) { voice.muted = v; $('mute').setAttribute('aria-pressed', v); s
 mute(!!store.get('mute')); $('mute').onclick = () => mute(!voice.audio.muted);
 function motion(on) { reduced = viewer.reduced = !on; viewer.setMotion(on); store.set('motion', on ? 'on' : 'off'); $('motion').setAttribute('aria-pressed', on); $('calm').hidden = true; }
 $('motion').onclick = () => motion(!viewer.motion);
-$('calmgo').onclick = () => { motion(true); if (viewer.eGoal < .5) apart(1); };
+$('calmgo').onclick = () => { motion(true); if (ready && viewer.eGoal < .5) apart(1); };
 $('quality').onchange = e => { store.set('quality', e.target.value); quality(e.target.value); };
 addEventListener('keydown', e => {
-  if (!object || !viewer || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!object || !ready || e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = e.target.tagName, k = e.key.toLowerCase();
   if (k === 'escape' && focus) go(null);
   else if (tag === 'SELECT' || tag === 'INPUT') return;
