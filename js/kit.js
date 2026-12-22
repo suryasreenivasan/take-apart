@@ -240,6 +240,13 @@ export function loft(sections, { n = 24, crease = .7, capStart = true, capEnd = 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return smooth(g, crease);
 }
+// The same plate standing up: drawn in XY, with its thickness along Z.
+export const wall = (shape, d, o) => plate(shape, d, o).rotateX(Math.PI / 2);
+// A closed profile revolved only part of the way, with its two cut faces painted (museum cutaway style).
+export function cutaway(profile, arc, body, paint, o) {
+  const g = group(), s = new THREE.ShapeGeometry(poly(profile)), p = paint; put(g, lathe(profile, { closed: true, arc, ...o }), body);
+  p.side = THREE.DoubleSide; put(g, s, p); put(g, s, p, 0, 0, 0, 0, arc); return g;
+}
 // Lens blank: radius, height of the top and bottom curves (negative = hollow), edge thickness.
 export function lens(R, top, bottom, edge, o) {
   const N = 14, sag = (h, r) => h * (1 - (r / R) ** 2), p = [];

@@ -192,6 +192,100 @@
           "script": "Two metal pins connect the switch to the circuit board. A small chip scans every key hundreds of times a second, looking for closed circuits. It also waits a few thousandths of a second for the metal to stop bouncing. Otherwise, one press could appear on your screen as two letters."
         }
       ]
+    },
+    {
+      "id": "engine",
+      "title": "Four-stroke engine",
+      "tagline": "One cylinder, four strokes, thousands of tiny explosions.",
+      "parts": [
+        {
+          "id": "block",
+          "name": "Cylinder",
+          "script": "This is where the work happens. Fuel and air burn inside this smooth metal tube, and the hot gas pushes the piston down. We have cut a window in the side so you can see in. The fins on the outside spread heat into the passing air, so the metal does not get hot enough to fail."
+        },
+        {
+          "id": "piston",
+          "name": "Piston",
+          "script": "The piston moves through four strokes. Down, to draw in fuel and air. Up, to squeeze the mixture. Down again, as the burning gas expands. And up once more, to push out the exhaust. Only one of the four makes power. The thin rings around the top seal the gas in."
+        },
+        {
+          "id": "rod",
+          "name": "Connecting rod",
+          "script": "The connecting rod links the piston to the crankshaft. Its top end goes straight up and down, while its bottom end travels in a circle. The rod is pushed hard on the power stroke, then pulled as the piston changes direction. Its I-shaped middle keeps it stiff, without adding much weight."
+        },
+        {
+          "id": "crank",
+          "name": "Crankshaft",
+          "script": "The crankshaft turns up-and-down motion into rotation. The rod grips a pin set off to one side, so each push swings the shaft around, just like a foot on a bicycle pedal. The heavy lobes opposite the pin balance the moving parts, and help carry the shaft through the three strokes that make no power."
+        },
+        {
+          "id": "head",
+          "name": "Cylinder head",
+          "script": "The head seals the top of the cylinder. Two passages run through it. Fresh air and fuel come in on one side, and burnt gas leaves on the other. The small space left above the piston is the combustion chamber. Squeezing the mixture into it before lighting it is what gives the engine its strength."
+        },
+        {
+          "id": "valves",
+          "name": "Valves and springs",
+          "script": "Two valves act as doors between the cylinder and the outside. The intake valve opens to let the mixture in. The exhaust valve opens to let the burnt gas out. During the other two strokes, strong springs hold both of them shut, and the pressure inside presses them even tighter."
+        },
+        {
+          "id": "cams",
+          "name": "Camshafts",
+          "script": "Each camshaft carries an egg-shaped lobe. As the shaft turns, the high side of the lobe pushes its valve open, then lets it close again. A full cycle takes two turns of the crankshaft, but each valve opens only once. So the camshafts turn at exactly half the speed of the crank."
+        },
+        {
+          "id": "plug",
+          "name": "Spark plug",
+          "script": "Just before the piston reaches the top, the spark plug fires. More than ten thousand volts jump across a gap about as wide as a fingernail is thick, and that spark lights the mixture. The white ceramic body keeps the electricity in the centre, so the spark can only happen at the tip."
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "title": "Electric motor",
+      "tagline": "Two magnets, some copper wire, and a clever switch.",
+      "parts": [
+        {
+          "id": "front",
+          "name": "Front cover and bearing",
+          "script": "The front cover closes the motor and holds one end of the shaft. A small ball bearing in the middle lets the shaft spin with very little friction. The gap between the spinning rotor and the magnets is often less than a millimetre, so the cover has to hold the shaft exactly in the centre."
+        },
+        {
+          "id": "can",
+          "name": "Steel case",
+          "script": "The case is more than a shell. It is made of steel, because steel carries magnetism well. The field leaves one magnet, crosses the rotor to the other, then travels back around through this metal wall. Without that return path, the field inside would be weaker, and so would the motor."
+        },
+        {
+          "id": "magnets",
+          "name": "Permanent magnets",
+          "script": "Two curved magnets face each other across the motor. One points its north pole inward, and the other its south pole, so a steady magnetic field runs straight across the space between them. This field never switches off. It gives the rotor something to push against, without using any electricity."
+        },
+        {
+          "id": "core",
+          "name": "Rotor core",
+          "script": "The rotor core gives the coils an iron heart, which makes their magnetism much stronger. Look closely, and you will see it is a stack of thin steel sheets, each one insulated from the next. A solid block would let stray currents swirl through it, and that would waste energy as heat."
+        },
+        {
+          "id": "coils",
+          "name": "Copper windings",
+          "script": "Copper wire is wound around each arm of the rotor. When current flows, each coil becomes an electromagnet. One side of the rotor is pulled toward a magnet, while the other side is pushed away, and the whole thing turns. More turns of wire give a stronger pull for the same current."
+        },
+        {
+          "id": "commutator",
+          "name": "Commutator",
+          "script": "Here is the clever part. If the current never changed, the rotor would line up with the magnets and stop. The commutator is a ring of copper segments that turns with the shaft. As each new segment comes around, it reverses the current in a coil at just the right moment, and the chase never ends."
+        },
+        {
+          "id": "brushes",
+          "name": "Brushes",
+          "script": "The brushes bring electricity to a part that never stops moving. They are blocks of carbon, pressed gently against the commutator by springs. Carbon conducts electricity and is naturally slippery, so it slides well. It also wears away slowly, and that is why old power tools sometimes need new brushes."
+        },
+        {
+          "id": "back",
+          "name": "Rear cover",
+          "script": "The rear cover holds the brushes in position and supports the other end of the shaft. Power enters here, through two metal tabs. Swap the wires over, and the current flows the other way, so the motor spins backward. That simple trick is how a cordless drill can both drive a screw and remove it."
+        }
+      ]
     }
   ]
 }
