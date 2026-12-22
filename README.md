@@ -2,6 +2,10 @@
 
 Ten everyday machines in 3D that you can pull to pieces. Drag the slider to take one apart, turn it around, and click any part to watch it work and hear what it does.
 
+[![Moving preview of the Take Apart trailer](docs/trailer-preview.webp)](https://suryasreenivasan.github.io/#trailer-take-apart)
+
+[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-take-apart)
+
 ![A gearbox, a quadcopter and a hard disk coming apart](assets/take-apart.gif)
 
 **The machines:** planetary gearbox, automatic watch, camera lens, mechanical keyboard switch, single-cylinder four-stroke engine, brushed DC motor, hard disk drive, mecanum wheel module, quadcopter and wireless headphones. That is 87 parts, and each one has its own animation, script and voice-over.
