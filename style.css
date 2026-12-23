@@ -17,6 +17,12 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .intro p { max-width: 34ch; margin-top: 1.4rem; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.4; color: var(--dim); }
 #cards { list-style: none; padding: 0; margin: clamp(2.5rem, 6vw, 5rem) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1rem; }
 #cards a { display: block; text-decoration: none; border-radius: 18px; overflow: hidden; background: radial-gradient(120% 100% at 50% 20%, #2b2d31, #17181b 75%); position: relative; }
+#cards .ph { border-radius: 18px; overflow: hidden; background: radial-gradient(120% 100% at 50% 20%, #2b2d31, #17181b 75%); }
+.ph i { display: block; height: .8rem; margin: .4rem 0 .75rem; width: 45%; border-radius: 6px; background: rgba(255,255,255,.1); } .ph i + i { width: 85%; background: rgba(255,255,255,.06); }
+@media (prefers-reduced-motion: no-preference) { .ph { animation: breathe 1.8s ease-in-out infinite alternate; } } @keyframes breathe { to { opacity: .6; } }
+.intro #wait:not(.sr) { color: var(--ink); margin-bottom: 3rem; }
+.more { display: inline-flex; align-items: center; min-height: 44px; margin: -1.5rem 0 1rem; color: var(--dim); font-size: .95rem; } .more:hover { color: var(--ink); }
+.direct #gallery { display: none; } .direct #viewer[hidden] { display: block !important; }
 #cards .pic { aspect-ratio: 4/3; position: relative; overflow: hidden; }
 #cards img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s, transform .9s cubic-bezier(.2,.7,.2,1); }
 #cards img + img { opacity: 0; transform: scale(.94); }

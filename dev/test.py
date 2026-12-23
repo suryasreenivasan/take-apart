@@ -41,10 +41,24 @@ HOME = """(() => { const v = takeApart; v.setExplode(0); v.settle(); v.step(.016
 
 SIZES = [(1280, 800), (390, 844)]
 
+def first_paint(b, base):
+    """What shows before, or without, the scripts."""
+    from PIL import Image
+    html = (ROOT / "index.html").read_text(encoding="utf-8"); im = ROOT / "docs/share.jpg"
+    check(html.count('class="ph"') == len(OBJECTS), "one placeholder card per machine")
+    check('content="https://suryasreenivasan.github.io/take-apart/docs/share.jpg"' in html and Image.open(im).size == (1200, 630) and im.stat().st_size < 300_000, "share picture is linked, 1200x630 and under 300 KB")
+    shown = "[...document.querySelectorAll('main')].filter(m => getComputedStyle(m).display !== 'none').map(m => m.id).join()"
+    b.page("Network.enable"); b.page("Network.setCacheDisabled", {"cacheDisabled": True}); b.page("Network.setBlockedURLs", {"urls": ["*js/main.js*"]})
+    for link, screen, words in (("", "gallery", "#wait"), ("#/watch", "viewer", "#loading.fail p")):
+        b.page("Page.navigate", {"url": f"{base}index.html?blocked{link[2:]}{link}"}); b.wait_for(f"/could not load/.test(document.querySelector('{words}')?.textContent)", 20)
+        check(b.eval(shown) == screen, f"without its script '{link}' shows only the {screen}, with a message")
+    b.page("Network.setBlockedURLs", {"urls": []}); b.page("Network.setCacheDisabled", {"cacheDisabled": False}); b.page("Network.disable")
+
 def browser():
     """One browser, each object loaded once and then checked at both screen shapes: quick, and light on memory."""
     s, base = serve(); b = Browser(*SIZES[0])
     try:
+        first_paint(b, base)
         b.page("Page.navigate", {"url": base + "index.html"}); b.wait_for("document.querySelector('#cards a')", 40)
         b.eval("localStorage.setItem('take-apart.quality', 'low')")  # geometry checks need no shadows
         for o in OBJECTS:

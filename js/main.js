@@ -1,15 +1,18 @@
-import { Viewer } from './engine.js';
 import { Narrator } from './narrator.js';
 
 const $ = id => document.getElementById(id);
 const store = { get: k => { try { return localStorage.getItem('take-apart.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('take-apart.' + k, v); } catch {} } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let reduced = store.get('motion') ? store.get('motion') === 'off' : calm;
-const data = await (await fetch('data/scripts.json')).json();
+// The 3D engine is large, so the gallery does not wait for it.
+let engine; const loadEngine = () => engine ??= import('./engine.js').catch(err => { engine = null; throw err; });
+if (location.hash.length > 2) loadEngine().catch(() => {}); // a direct link needs it straight away
+const data = await fetch('data/scripts.json').then(r => { if (!r.ok) throw new Error(`scripts.json: ${r.status}`); return r.json(); }).catch(err => { startFailed(); throw err; });
 const voice = new Narrator();
 let viewer, object, timings, focus = null, words = [], loadId = 0, ready = false;
 
 // ---------- gallery ----------
+$('cards').replaceChildren(); $('cards').removeAttribute('aria-busy'); $('wait').textContent = '';
 for (const o of data.objects) {
   const li = document.createElement('li'), n = o.parts.length;
   li.innerHTML = `<a href="#/${o.id}"><div class="pic"><img src="assets/thumbs/${o.id}.webp" alt="" loading="lazy"><img src="assets/thumbs/${o.id}-apart.webp" alt="" loading="lazy"></div><div class="words"><h2>${o.title}</h2><p>${o.tagline} ${n} parts.</p></div></a>`;
@@ -21,9 +24,9 @@ async function route() {
   const [, oid] = location.hash.split('/'), o = data.objects.find(x => x.id === oid);
   if (!o) {
     closePart(); viewer?.unload(); object = null; loadId++;
-    $('viewer').hidden = true; $('gallery').hidden = false; document.title = 'Take Apart: how everyday machines work, piece by piece'; return;
+    $('viewer').hidden = true; $('gallery').hidden = false; document.documentElement.classList.remove('direct'); document.title = 'Take Apart: how everyday machines work, piece by piece'; return;
   }
-  $('gallery').hidden = true; $('viewer').hidden = false;
+  $('gallery').hidden = true; $('viewer').hidden = false; document.documentElement.classList.remove('direct');
   if (object === o && !ready) return; // still loading: the part in the address opens as soon as it is done
   if (object !== o && !await openObject(o)) return;
   const now = location.hash.split('/')[2], p = o.parts.find(x => x.id === now);
@@ -40,21 +43,24 @@ async function openObject(o) {
     b.onclick = () => go(p.id); b.onmouseenter = b.onfocus = () => ready && viewer.setHover(p.id); b.onmouseleave = b.onblur = () => ready && viewer.setHover(null);
     li.append(b); return li;
   }));
+  let arrived = false;
   try {
-    if (!viewer) startViewer();
-    const [mod, t] = await Promise.all([import(`./objects/${o.id}.js`), fetch(`data/timings/${o.id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+    if (!viewer && !document.createElement('canvas').getContext('webgl2')) { arrived = true; throw new Error('WebGL 2 is not available'); }
+    const [{ Viewer }, mod, t] = await Promise.all([loadEngine(), import(`./objects/${o.id}.js`), fetch(`data/timings/${o.id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
     if (mine !== loadId) return false;
+    arrived = true; if (!viewer) startViewer(Viewer);
     timings = t; await viewer.load(mod.default); if (mine !== loadId) return false;
   } catch (err) {
+    if (mine !== loadId) return false;
     console.error(err); $('loading').className = 'fail';
-    $('loading').lastElementChild.textContent = 'This machine could not be drawn. Take Apart needs WebGL 2: try updating your browser or turning on hardware acceleration.'; object = null; return false;
+    $('loading').lastElementChild.textContent = !arrived ? 'This machine could not load. Check your connection, then reload the page.' : 'This machine could not be drawn. Take Apart needs WebGL 2: try updating your browser or turning on hardware acceleration.'; object = null; return false;
   }
   ready = true; resetExtras(); layout(); viewer.settle(); slider(0); $('loading').className = 'done';
   if (!reduced && !location.hash.split('/')[2]) setTimeout(() => { if (mine === loadId && !focus && viewer.eGoal === 0) apart(1); }, 1300);
   return true;
 }
 
-function startViewer() {
+function startViewer(Viewer) {
   viewer = window.takeApart = new Viewer($('stage'), { reduced });
   $('motion').setAttribute('aria-pressed', viewer.motion); $('calm').hidden = !(calm && !store.get('motion'));
   const q = store.get('quality') || 'auto'; $('quality').value = q; quality(q);
@@ -67,7 +73,7 @@ function startViewer() {
   viewer.onframe = () => { extras(); if (viewer.e !== viewer.eGoal && !dragging) paint(viewer.e); };
   addEventListener('resize', layout);
 }
-function quality(q) { viewer.fixedTier = q !== 'auto'; viewer.studio.setTier(q === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'medium') : q); viewer.wake(); }
+function quality(q) { if (!viewer) return; viewer.fixedTier = q !== 'auto'; viewer.studio.setTier(q === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'medium') : q); viewer.wake(); }
 
 // Extra switches for machines that have them (the watch): slow motion and follow the power.
 let said = '';
@@ -134,8 +140,8 @@ $('play').onclick = () => voice.toggle(); $('replay').onclick = () => { viewer.f
 // ---------- settings and keys ----------
 function mute(v) { voice.muted = v; $('mute').setAttribute('aria-pressed', v); store.set('mute', v ? 1 : ''); }
 mute(!!store.get('mute')); $('mute').onclick = () => mute(!voice.audio.muted);
-function motion(on) { reduced = viewer.reduced = !on; viewer.setMotion(on); store.set('motion', on ? 'on' : 'off'); $('motion').setAttribute('aria-pressed', on); $('calm').hidden = true; }
-$('motion').onclick = () => motion(!viewer.motion);
+function motion(on) { reduced = !on; if (viewer) { viewer.reduced = !on; viewer.setMotion(on); } store.set('motion', on ? 'on' : 'off'); $('motion').setAttribute('aria-pressed', on); $('calm').hidden = true; }
+$('motion').onclick = () => motion(reduced);
 $('calmgo').onclick = () => { motion(true); if (ready && viewer.eGoal < .5) apart(1); };
 $('quality').onchange = e => { store.set('quality', e.target.value); quality(e.target.value); };
 addEventListener('keydown', e => {
@@ -159,3 +165,5 @@ function zoom(k) { const t = viewer.controls.target; viewer.auto = false; viewer
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden && voice.playing) voice.pause(); });
 route();
+// Fetch the engine quietly once the gallery has settled, so the first machine opens quickly.
+const early = () => loadEngine().catch(() => {}); document.readyState === 'complete' ? early() : addEventListener('load', early);
