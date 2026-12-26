@@ -13,12 +13,15 @@ export default { build() {
   const rollers = group(), wheelR = group(), axles = group(), wheelA = group(), RL = []; rollers.add(wheelR); axles.add(wheelA);
   const rg = K.lathe(prof, { closed: true, seg: 40, chamfer: .012 }), core = K.cyl(.15, 2 * HALF + .05, .075, { seg: 28, chamfer: .015 }), coreM = M.plastic(0xd8622e, { roughness: .4 });
   const ag = K.shaft([[.06, 2.2]], -1.1, { seg: 20, chamfer: .015 }), nut = K.cyl(.12, .08, 0, { seg: 6, chamfer: .012 });
+  const RM = []; let ringI, coreI; // the rollers spin one by one but are drawn in a single go
   for (let i = 0; i < N; i++) {
     for (const [w, list] of [[wheelR, 1], [wheelA, 0]]) {
       const h = group(), t = group(); h.rotation.y = i / N * TAU; t.position.x = DR; t.rotation.x = Q; h.add(t); w.add(h);
-      if (list) { const s = group(); t.add(s); put(s, rg, rubber); put(s, core, coreM); RL.push(s); } else { put(t, ag, pol); for (const s of [-1, 1]) put(t, nut, dark, 0, s * 1.1); }
+      if (list) { h.updateMatrix(); t.updateMatrix(); RM.push(h.matrix.clone().multiply(t.matrix)); RL.push(0); w.remove(h); } else { put(t, ag, pol); for (const s of [-1, 1]) put(t, nut, dark, 0, s * 1.1); }
     }
   }
+  wheelR.add(ringI = K.instances(rg, rubber, RM), coreI = K.instances(core, coreM, RM));
+  { const b = K.bake(wheelA); wheelA.clear(); wheelA.add(...b.children); }
 
   // side plates with ten tabs each; the tab holes follow the slanted axles
   const plates = group(), wheelP = group(); plates.add(wheelP);
@@ -71,7 +74,7 @@ export default { build() {
     update(t, focus) {
       const a = -t * .7; wheel.forEach(w => { w.rotation.y = a; }); br.inner.rotation.y = a; br.cage.rotation.y = a * .4; fxS.rotation.y = a;
       // only the roller on the floor is turned by it
-      RL.forEach((s, i) => { const g = ((a + i / N * TAU) % TAU + TAU) % TAU, near = Math.min(g, TAU - g); s.rotation.y = focus === 'rollers' ? -t * 2.2 : near < .35 ? -t * 2 : s.rotation.y; });
+      const spun = new K.THREE.Matrix4(); RL.forEach((was, i) => { const g = ((a + i / N * TAU) % TAU + TAU) % TAU, near = Math.min(g, TAU - g); const y = RL[i] = focus === 'rollers' ? -t * 2.2 : near < .35 ? -t * 2 : was; spun.makeRotationY(y).premultiply(RM[i]); ringI.setMatrixAt(i, spun); coreI.setMatrixAt(i, spun); }); ringI.instanceMatrix.needsUpdate = coreI.instanceMatrix.needsUpdate = true;
     },
   };
 } };

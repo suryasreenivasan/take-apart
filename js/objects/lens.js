@@ -64,6 +64,9 @@ export default { build() {
   const focusRays = group(), fr = rays([-.9, -.45, 0, .45, .9].map(x => [[x, 1.2], [x, -.5]]), 0xffd9a0), fr2 = rays([-.9, -.45, 0, .45, .9].map(x => [[x, -.5], [0, -2.5]]), 0xffd9a0); focusRays.add(fr, fr2); put(focusRays, K.box(2.2, .04, 1.5, .02), sensor, 0, -2.7);
   const fxRear = rays([-.8, -.4, 0, .4, .8].map(x => [[x * .9, .2], [x, -1.2], [x * .98, -1.45], [x * 1.05, -2.6]]), 0xffd9a0); put(fxRear, K.box(2.4, .04, 1.6, .02), sensor, 0, -2.63);
 
+  // the same light as a visible beam, narrowing where the glass bends it (the coloured rays of the corrector stay lines)
+  const warmth = 0xffd9a0, beams = [[fxFront, [[.22, -1], [1.0, 1.4], [1.1, 1.8], [1.1, 4]]], [cone, [[.3, -1.6], [1, .18], [1, 2]]], [fr2, [[.02, -2.5], [.9, -.5]], [.25, .01]], [fr, [[.9, -.5], [.9, 1.2]], [.01, 1.1]], [fxRear, [[.84, -2.6], [.78, -1.45], [.8, -1.2], [.72, .2]]]].map(([g, p, soft]) => { const b = K.beam(p, warmth, .34, soft); g.add(b); return b.u; });
+
   return {
     wide: [0, 0, -Math.PI / 2 + .12], tall: [.2, 0, 0], view: [.8, .4, 1], tallView: [.4, .75, 1],
     parts: [
@@ -77,6 +80,7 @@ export default { build() {
       { id: 'mount', obj: mount, explode: [0, -6.0, 0], view: [-1, .35, .8] },
     ],
     update(t, focus) {
+      beams.forEach(u => { u.t.value = t; });
       const wave = .5 - .5 * Math.cos(t * .9), close = focus === 'iris' || !focus ? .08 + wave * .52 : .1;
       blades.forEach(b => { b.rotation.y = close; }); const open = Math.max(.18, 1 - close * 1.32);
       cone.scale.set(open, 1, open);

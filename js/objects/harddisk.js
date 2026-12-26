@@ -58,7 +58,7 @@ export default { build() {
   put(cover, K.cyl(.035, .02, .015, { seg: 24, chamfer: .002 }), M.black({ color: 0x050505 }), .2, 1.05, 1.25);
   put(cover, K.copies(K.shaft([[.045, .5], [.1, .05]], -.5, { seg: 28, chamfer: .01 }), corners.map(p => at(p, 1.01))), M.darkSteel({ color: 0x7b7f86 })); put(cover, K.copies(K.cyl(.045, .01, 0, { seg: 6, chamfer: 0 }), corners.map(p => at(p, 1.062))), M.black({ color: 0x050505 }));
 
-  const board = group(), pcb = M.gloss(0x123a6b, { roughness: .4, clearcoat: .3 });
+  const board = group(), tracks = K.tex.tracks([.3, .3]), pcb = M.gloss(0x13427a, { finish: 'tracks', rep: [.3, .3], bump: 1.4, map: tracks, roughness: .46, clearcoat: .3 });
   put(board, K.plate(K.poly([[-2.8, -1.9], [2.2, -1.9], [2.2, -.6], [1.4, .2], [1.4, 1.9], [-2.8, 1.9]], K.circlePath(.68, ...S)), .06, { bevel: .008, curve: 40 }), pcb, 0, -.16);
   const chip = (x, z, w, d, h = .09) => { put(board, K.box(w, h, d, .012), M.plastic(0x17181b, { roughness: .5 }), x, -.19 - h / 2, z); put(board, K.copies(K.box(.02, .02, d + .12, .004), Array.from({ length: Math.round(w / .055) }, (_, i) => [x - w / 2 + .035 + i * .055, -.2, z])), pol); };
   chip(.55, 1.1, .7, .7); chip(.6, -1.2, .5, .34); chip(-2.1, 1.35, .44, .6); chip(1.6, 1.3, .4, .3); put(board, K.copies(K.box(.09, .05, .05, .008), Array.from({ length: 34 }, (_, i) => [-2.4 + (i * .61 % 4.2), -.21, (i * .83 % 3.4) - 1.7]).filter(([x, , z]) => Math.hypot(x - S[0], z) > .8 && !(x > 1.3 && z < .7))), M.plastic(0xb99a6a));

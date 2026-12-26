@@ -81,7 +81,7 @@ export default { build() {
       const a = t * (focus === 'coils' || focus === 'commutator' || focus === 'brushes' ? .9 : 1.8);
       for (const g of [cr, wr, kr]) g.rotation.y = a; br.inner.rotation.y = a; br.cage.rotation.y = a * .38; spin.rotation.y = a;
       // coils glow while they carry current; each one switches off as it lines up with a magnet
-      coilM.forEach((_, i) => { const m = wr.children[i].material; m.userData.glow = 1; const q = Math.abs(Math.sin(a + i / N * TAU)); m.emissive.copy(hot).multiplyScalar(focus === 'coils' || focus === 'commutator' ? K.smoothstep(q, .25, .6) * .55 : 0); });
+      coilM.forEach((_, i) => { const m = wr.children[i].material; m.userData.glow = 1; m.userData.emit = .4; const q = Math.abs(Math.sin(a + i / N * TAU)); m.emissive.copy(hot).multiplyScalar(focus === 'coils' || focus === 'commutator' ? K.smoothstep(q, .25, .6) * .55 : 0); });
       sp.forEach((s, i) => { s.material.opacity = Math.max(0, Math.sin(a * N + i * 2.6 + Math.sin(t * 31)) - .55) * 1.8; });
     },
   };

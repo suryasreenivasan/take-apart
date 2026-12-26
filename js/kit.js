@@ -67,6 +67,23 @@ const TEX = {
       g.fillStyle = q; g.fillRect(i * s, j * s, s, s);
     }
   }, { srgb: true, repeat: r }),
+  // copper tracks and vias under the lacquer of a circuit board
+  tracks: r => canvasTexture('tracks', 1024, 1024, (g, w, h, R) => {
+    g.fillStyle = gray(206); g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; const s = 16, at = k => Math.floor(k / s) * s + s / 2;
+    for (let i = 0; i < 46; i++) { // small bundles that run straight, step over at 45 degrees and run on
+      const n = 1 + Math.floor(R() * 5), flip = R() > .5, x = at(R() * w), y = at(R() * h), a = at(60 + R() * 260), b = at(R() * 120) * (R() > .5 ? 1 : -1), c = at(40 + R() * 200);
+      for (let k = 0; k < n; k++) for (const [ox, oy] of [[0, 0], [w, 0], [0, h], [-w, 0], [0, -h]]) {
+        const P = [[x, y + k * s], [x + a, y + k * s], [x + a + Math.abs(b), y + k * s + b], [x + a + Math.abs(b) + c, y + k * s + b]].map(([u, v]) => (flip ? [v + ox, u + oy] : [u + ox, v + oy]));
+        g.strokeStyle = gray(255); g.lineWidth = 6; g.beginPath(); P.forEach(p => g.lineTo(...p)); g.stroke();
+        for (const p of [P[0], P[3]]) { g.fillStyle = gray(255); g.beginPath(); g.arc(...p, 8, 0, TAU); g.fill(); g.fillStyle = gray(96); g.beginPath(); g.arc(...p, 3.2, 0, TAU); g.fill(); }
+      }
+    }
+  }, { repeat: r }),
+  // dial brushed outwards from the centre; made for a flat plate, centred on the texture
+  sunray: r => { const t = canvasTexture('sunray', 1024, 1024, (g, w, h, R) => {
+    g.fillStyle = gray(222); g.fillRect(0, 0, w, h); g.translate(w / 2, h / 2);
+    for (let i = 0; i < 2600; i++) { const a = R() * TAU, d = .0012 + R() * .004; g.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '150,150,150'},${.1 + R() * .3})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - d) * w, Math.sin(a - d) * w); g.lineTo(Math.cos(a + d) * w, Math.sin(a + d) * w); g.fill(); }
+  }, { repeat: r }); t.offset.set(.5, .5); return t; },
   mesh: r => canvasTexture('mesh', 64, 64, (g, w) => {
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); g.fillStyle = '#000';
     for (const [x, y] of [[16, 16], [48, 48], [48, 16], [16, 48]]) { g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill(); }
@@ -98,7 +115,7 @@ export const M = {
   copper: o => mat(0xc9713f, 1, .3, null, o),
   enamelWire: o => mat(0xb4501f, .75, .28, null, { clearcoat: .8, ...o }),
   plastic: (color, o) => mat(color, 0, .55, 'grain', { rep: [4, 4], bump: .35, ...o }),
-  gloss: (color, o) => mat(color, 0, .28, null, { clearcoat: .7, ...o }),
+  gloss: (color, { finish = null, ...o } = {}) => mat(color, 0, .28, finish, { clearcoat: .7, ...o }),
   rubber: o => mat(0x141517, 0, .92, 'grain', { rep: [3, 3], bump: .8, ...o }),
   leather: (color, o) => mat(color, 0, .78, 'leather', { rep: [2, 2], bump: 2.2, ...o }),
   carbon: o => mat(0xffffff, .25, .42, null, { map: TEX.weave(o?.rep || [4, 4]), clearcoat: .8, ...o, rep: undefined }),
@@ -272,6 +289,18 @@ export const around = (n, r, y = 0, a0 = 0, spin = true) => Array.from({ length:
 });
 
 // ---------- scene assembly ----------
+// Meshes inside a group that never move against each other, merged into one draw per material.
+export function bake(g) {
+  const by = new Map(), out = group(); g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert();
+  g.traverse(m => { if (m.isMesh) (by.get(m.material) || by.set(m.material, []).get(m.material)).push(clean(m.geometry).applyMatrix4(m.matrixWorld.clone().premultiply(inv))); });
+  by.forEach((list, m) => put(out, merge(list), m)); return out;
+}
+// Many copies of one geometry that do move on their own, still a single draw. Move them with setMatrixAt.
+export function instances(geo, material, matrices) {
+  const o = new THREE.InstancedMesh(geo, material, matrices.length), v = new THREE.Vector3(), P = geo.attributes.position; o.boundingBox = new THREE.Box3();
+  matrices.forEach((m, i) => { o.setMatrixAt(i, m); for (let k = 0; k < P.count; k++) o.boundingBox.expandByPoint(v.fromBufferAttribute(P, k).applyMatrix4(m)); });
+  o.boundingSphere = o.boundingBox.getBoundingSphere(new THREE.Sphere()); return o;
+}
 export const group = (...kids) => { const g = new THREE.Group(); kids.length && g.add(...kids); return g; };
 export function put(parent, geo, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); parent.add(o); return o;
@@ -304,10 +333,32 @@ export function bearing(ri, ro, w, n = 9, { shield = false } = {}) {
   if (shield) for (const s of [-1, 1]) put(outer, cyl(ro - t * .2, w * .04, ri + t * .27, { chamfer: .003 }), M.darkSteel(), 0, s * w * .42);
   return { g, inner, outer, cage };
 }
-// Soft light bloom that always faces the camera.
-export function halo(size, color) {
+// A point of light: a small bright core that blooms, with a painted glow for when bloom is off.
+// `lamp` means something else in the model already is the light source, so no core is needed.
+export function halo(size, color, { lamp = false, core = .035 } = {}) {
   const map = canvasTexture('halo', 128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.18, 'rgba(255,255,255,.55)'); q.addColorStop(.5, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(size); s.isMesh = false; return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(size); s.isMesh = false; s.userData.core = lamp || put(s, ball(core / size, 14), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, toneMapped: false, depthTest: false })); return s;
+}
+// A visible beam of light: a soft solid of revolution from [radius, y] points. It is bright where the light has the
+// longest way through it and fades at its rim, like a beam in slightly dusty air. The caller moves the dust with `u.t`.
+export function beam(points, color, strength = .3, soft = [.25, 1.1]) {
+  const y = points.map(p => p[1]), m = new THREE.ShaderMaterial({
+    uniforms: { c: { value: new THREE.Color(color) }, s: { value: strength }, t: { value: 0 }, ends: { value: new THREE.Vector2(Math.min(...y), Math.max(...y)) }, soft: { value: new THREE.Vector2(...soft) } },
+    transparent: true, depthWrite: false, toneMapped: false, // adds light and covers nothing, also over the page behind the canvas
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: 'varying vec3 n, e, p; void main() { vec4 q = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; e = -q.xyz; p = position; gl_Position = projectionMatrix * q; }',
+    fragmentShader: `uniform vec3 c; uniform float s, t; uniform vec2 ends, soft; varying vec3 n, e, p;
+      float h(vec3 q) { return fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5); }
+      float dust(vec3 q) { vec3 i = floor(q), f = fract(q); f *= f * (3. - 2. * f);
+        return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      void main() {
+        float through = clamp(dot(normalize(n), normalize(e)), 0., 1.), d = .72 + .56 * dust(p * 2.6 + vec3(t * .12, -t * .2, t * .07));
+        float fade = smoothstep(ends.x - .01, ends.x + soft.x, p.y) * (1. - smoothstep(ends.y - soft.y, ends.y + .01, p.y));
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+        gl_FragColor = vec4(gl_FragColor.rgb * s * through * through * d * fade, 0.);
+      }` });
+  const o = new THREE.Mesh(lathe(points, { seg: 48, chamfer: 0 }), m); o.u = m.uniforms; return o;
 }
 // A flat strip wound in the XZ plane that can change shape every frame. set(i => [angle, radius, thickness]).
 export function ribbon(n, h) {

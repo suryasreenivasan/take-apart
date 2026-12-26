@@ -105,7 +105,7 @@ export default { build() {
       });
       const crown = pin + .6, h = Math.max(.02, HEAD - .02 - crown), col = COL[stroke], frac = cyc % 1;
       const a = stroke === 2 ? .75 * (1 - frac * .75) : stroke === 1 ? .16 + .22 * frac : .16;
-      gas.forEach(g => { g.scale.y = h; g.position.y = crown + h / 2; g.material.color.copy(col); g.material.opacity = a; });
+      gas.forEach(g => { g.scale.y = h; g.position.y = crown + h / 2; g.material.color.copy(col); g.material.opacity = a; g.material.userData.emit = stroke === 2 ? 1.2 : 0; }); // only burning gas gives off light
       spark.material.opacity = cyc > 1.93 && cyc < 2.08 ? 1 : 0;
     },
   };

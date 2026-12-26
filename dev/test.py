@@ -45,7 +45,7 @@ def first_paint(b, base):
     """What shows before, or without, the scripts."""
     from PIL import Image
     html = (ROOT / "index.html").read_text(encoding="utf-8"); im = ROOT / "docs/share.jpg"
-    check(html.count('class="ph"') == len(OBJECTS), "one placeholder card per machine")
+    check(html.count('class="ph"') == len(json.loads((ROOT / "data/scripts.json").read_text(encoding="utf-8"))["objects"]), "one placeholder card per machine")
     check('content="https://suryasreenivasan.github.io/take-apart/docs/share.jpg"' in html and Image.open(im).size == (1200, 630) and im.stat().st_size < 300_000, "share picture is linked, 1200x630 and under 300 KB")
     shown = "[...document.querySelectorAll('main')].filter(m => getComputedStyle(m).display !== 'none').map(m => m.id).join()"
     b.page("Network.enable"); b.page("Network.setCacheDisabled", {"cacheDisabled": True}); b.page("Network.setBlockedURLs", {"urls": ["*js/main.js*"]})
@@ -53,6 +53,31 @@ def first_paint(b, base):
         b.page("Page.navigate", {"url": f"{base}index.html?blocked{link[2:]}{link}"}); b.wait_for(f"/could not load/.test(document.querySelector('{words}')?.textContent)", 20)
         check(b.eval(shown) == screen, f"without its script '{link}' shows only the {screen}, with a message")
     b.page("Network.setBlockedURLs", {"urls": []}); b.page("Network.setCacheDisabled", {"cacheDisabled": False}); b.page("Network.disable")
+
+# The studio effects, looked at through the small pictures they draw. Runs with the slider open, or on one part.
+EFFECTS = r"""(async () => { const { DataUtils: D } = await import('three'), v = takeApart, s = v.studio, r = s.renderer, id = location.hash.split('/')[1], out = []; const ok = (c, m) => out.push([!!c, m]);
+  const peak = (rt, ch) => { const p = new Uint16Array(rt.width * rt.height * 4); r.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, p); let m = 0; for (let i = ch; i < p.length; i += 4) m = Math.max(m, D.fromHalfFloat(p[i])); return m; };
+  const at = t => { v.time = v.focusTime = t; v.def.update?.(t, v.focus?.id || null, t, v.e); v.sparks(); s.render(); };
+  const focus = f => { v.setFocus(f); v.settle(); };
+  s.setFx(2); s.setTier('medium'); v.setExplode(1); v.settle(); s.render();
+  const shown = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); shown.canvas.width = 160; shown.canvas.height = 100;
+  const grab = () => { s.render(); shown.clearRect(0, 0, 160, 100); shown.drawImage(r.domElement, 0, 0, 160, 100); return [...shown.getImageData(0, 0, 160, 100).data]; };
+  const change = (a, b) => a.reduce((m, x, i) => Math.max(m, Math.abs(x - b[i])), 0);
+  ok(s.mirrors && peak(s.mirror.soft, 3) > .05, 'the floor mirrors the object'); const a = grab(); s.setFx(1); const b = grab(); s.setFx(2); ok(change(a, b) > 6, 'and the mirror shows on screen (' + change(a, b) + ')');
+  ok(r.toneMapping === 5 /* custom */ && r.info.programs.some(p => /ACESFilmicToneMapping\( color \);\s*float l/.test(r.getContext().getShaderSource(p.fragmentShader))), 'the grade is part of the surface shaders');
+  const lit = { keyswitch: ['board', 1, 2.3], engine: ['plug', 2.754, 1], motor: ['coils', 1, null] }[id];
+  ok(!s.bloom.mesh.visible, 'nothing blooms while nothing gives off light');
+  if (lit) { focus(lit[0]); at(lit[1]); ok(s.bloom.mesh.visible && peak(s.bloom.b[0], 0) > .05, lit[0] + ' blooms while lit'); if (lit[2]) { at(lit[2]); ok(!s.bloom.mesh.visible, lit[0] + ' stops blooming when it goes out'); } focus(null); }
+  if (id === 'lens') { focus('front'); let beams = 0; v.focus.fx.traverseVisible(o => { if (o.material?.uniforms?.ends) beams++; }); ok(beams, 'light is a visible beam through the lens'); focus(null); }
+  if (id === 'mecanum') { let n = 0; v.byId.rollers.obj.traverse(o => { if (o.isInstancedMesh) n += o.count; }); ok(n === 20, 'ten rollers, two draws'); }
+  // a slow machine loses the effects first, then sharpness
+  const steps = [], fixed = v.fixedTier; v.fixedTier = false; v.warm = 0; v.slow = 0; let was = ''; for (let i = 0; i < 600; i++) { Object.getPrototypeOf(v).pace.call(v, .05); const now = s.fx + s.tier; if (now !== was) steps.push(was = now); }
+  ok(steps.join() === '2medium,1medium,0medium,0low', 'slow machine steps down: ' + steps); s.render(); ok(!s.mirror.mesh.visible && !s.bloom.mesh.visible, 'and then draws no effects');
+  if (v.halos.length) ok(!s.blooms && (v.sparks(), v.halos.every(h => h.material.visible)), 'painted glow stands in for bloom');
+  v.fixedTier = fixed; s.setFx(2); s.setTier('low'); v.setExplode(0); v.settle(); return JSON.stringify(out); })()"""
+
+def effects(b, oid):
+    for c, m in json.loads(b.eval(EFFECTS)): check(c, f"{oid} effects: {m}")
 
 def browser():
     """One browser, each object loaded once and then checked at both screen shapes: quick, and light on memory."""
@@ -73,6 +98,7 @@ def browser():
                 b.page("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": False}); b.wait_for(f"takeApart.studio.w === {w}", 10)
                 shape(b, o, ids, f"{w}x{h} {o['id']}")
             if o["id"] == "watch": watch(b)
+            effects(b, o["id"])
             b.page("Emulation.setDeviceMetricsOverride", {"width": SIZES[0][0], "height": SIZES[0][1], "deviceScaleFactor": 1, "mobile": False})
         # turn the screen while it is running: the camera has to find the object again
         b.eval("takeApart.setExplode(1); takeApart.settle()"); b.page("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": False}); b.wait_for("takeApart.studio.w === 390", 10)

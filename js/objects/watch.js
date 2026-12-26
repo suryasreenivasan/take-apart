@@ -133,7 +133,7 @@ export default { build() {
   put(hourW, K.gear(N.hour, MOD.minute, .05, [K.circlePath(.095), ...[0, 1, 2, 3].map(i => K.circlePath(.09, ...P(C, i * TAU / 4, .28)))]), gilt, 0, -.52); put(hourW, K.cyl(.125, .26, .095, { seg: 32, chamfer: .004 }), gilt, 0, -.65);
 
   // --- dial and hands, facing the other way ---
-  const face = group(), dial = M.gloss(0x24407e, { metalness: .55, roughness: .36 }), DY = -.2;
+  const face = group(), rays = [1 / 6, 1 / 6], dial = M.gloss(0x2a4a92, { finish: 'sunray', rep: rays, bump: 1.1, map: K.tex.sunray(rays), metalness: .55, roughness: .42 }), DY = -.2;
   put(face, K.plate(K.circle(2.96, K.circlePath(.14)), .07, { bevel: .015, curve: 90 }), dial, 0, -.42 + DY);
   put(face, K.copies(K.box(.42, .05, .07, .012), K.around(12, 2.48, -.47 + DY).filter((_, i) => i % 3)), pol); put(face, K.copies(K.box(.55, .06, .14, .015), K.around(4, 2.42, -.475 + DY)), pol);
   put(face, K.copies(K.box(.1, .012, .018, .003), K.around(60, 2.82, -.459 + DY)), M.gloss(0xe8e6df));

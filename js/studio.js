@@ -1,10 +1,11 @@
 // The photo studio: renderer, softbox environment (generated in code), lights and floor.
 import * as THREE from 'three';
+import { GRADE, Mirror, Bloom } from './effects.js';
 
 export const TIERS = {
-  high: { dpr: 1.75, shadow: 2048, env: .025 },
-  medium: { dpr: 1.25, shadow: 1024, env: .03 },
-  low: { dpr: .85, shadow: 0, env: .04 },
+  high: { dpr: 1.75, shadow: 2048, env: .025, mirror: .5, every: 1 },
+  medium: { dpr: 1.25, shadow: 1024, env: .03, mirror: .34, every: 3 }, // the mirror is redrawn every third frame while things move
+  low: { dpr: .85, shadow: 0, env: .04, mirror: 0 },
 };
 
 function softboxes() {
@@ -34,7 +35,7 @@ function softboxes() {
 export class Studio {
   constructor(canvas) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.02;
+    r.toneMapping = GRADE; r.toneMappingExposure = 1.02;
     r.shadowMap.type = THREE.PCFShadowMap; r.setClearColor(0, 0);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(28, 1, .1, 120);
@@ -52,9 +53,16 @@ export class Studio {
     this.pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
     this.pool.rotation.x = -Math.PI / 2; this.pool.renderOrder = -1;
     const fill = new THREE.DirectionalLight(0xfff6ea, .9); fill.position.set(4, 3, 9);
+    for (const l of [key, rim, fill]) l.layers.enable(1); // layer 1 is what the floor mirrors
     this.scene.add(key, key.target, rim, fill, this.floor, this.pool);
+    this.mirror = new Mirror(); this.bloom = new Bloom(); this.scene.add(this.mirror.mesh, this.bloom.mesh);
+    this.fx = 2; this.frame = 0; // 2: mirror and bloom, 1: bloom only, 0: neither
     this.offset = { x: 0, y: 0 };
   }
+  // Effects go first when a machine is slow; sharpness and shadows go after.
+  setFx(n) { this.fx = n; this.resize(); }
+  get mirrors() { return this.fx > 1 && !!TIERS[this.tier].mirror; }
+  get blooms() { return this.fx > 0 && this.tier !== 'low'; }
   setTier(name) {
     const t = TIERS[this.tier = name], r = this.renderer;
     r.shadowMap.enabled = !!t.shadow; this.key.castShadow = !!t.shadow; this.floor.visible = !!t.shadow;
@@ -71,10 +79,23 @@ export class Studio {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TIERS[this.tier].dpr));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.applyOffset();
+    const c2 = this.renderer.domElement, k = TIERS[this.tier].mirror; if (this.mirrors) this.mirror.resize(c2.width * k, c2.height * k); if (this.blooms) this.bloom.resize(c2.width, c2.height);
+    this.mirror.mesh.visible = this.mirrors; if (!this.blooms) this.bloom.mesh.visible = false;
   }
   applyOffset() { this.camera.setViewOffset(this.w, this.h, this.offset.x, this.offset.y, this.w, this.h); }
-  ground(y, radius) {
+  ground(y, radius, mid = this.key.target.position) {
+    this.mirror.ground(y, radius, mid);
     this.floor.position.y = y; this.pool.position.y = y + .004; this.pool.scale.setScalar(radius * 2.7);
   }
-  render() { this.renderer.render(this.scene, this.camera); }
+  // `root` is the object; `moving` allows the mirror to skip frames, a still picture always gets a fresh one.
+  render(moving = false, root = this.root) {
+    const r = this.renderer, extra = [this.floor, this.pool, this.mirror.mesh, this.bloom.mesh], auto = r.shadowMap.autoUpdate; this.frame++;
+    if (root) {
+      const mirror = this.mirrors && !(moving && this.frame % TIERS[this.tier].every); r.shadowMap.autoUpdate = false;
+      if (mirror) this.mirror.mesh.visible = this.mirror.draw(r, this.scene, this.camera);
+      if (this.blooms) this.bloom.draw(r, this.scene, this.camera, root, extra);
+      r.shadowMap.autoUpdate = auto;
+    }
+    r.render(this.scene, this.camera);
+  }
 }

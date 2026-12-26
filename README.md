@@ -42,6 +42,10 @@ Captions are always on, and each word lights up as it is spoken. Nothing plays b
 - **One engine, one file per machine.** `js/engine.js` handles exploding, picking, isolating and the camera. A file in `js/objects/` only describes parts: a mesh, where it goes when apart, how to look at it, and how it moves. Each loads when you open it.
 - **One source for the words.** `data/scripts.json` holds every script. The captions show it and `dev/make_audio.py` speaks it, so the two cannot drift apart.
 
+The studio effects are in `js/effects.js`: one gentle colour grade, a floor that softly mirrors the object, and bloom
+around things that really give off light (a lamp, a spark, burning gas, a hot coil). They are drawn into small
+off-screen pictures, and on a slow machine they switch off before sharpness or shadows do.
+
 ## The automatic watch
 
 The watch is one working simulation, not a set of separate loops. The rotor swings, two reversing wheels turn that into one direction, the spring winds, and the spring drives the gears down to the escapement and the hands. Every speed comes from the tooth counts in `js/objects/watch-sim.js`. **Slow motion** runs it at one twelfth speed so you can see the rubies catch the teeth, and **Follow the power** lights up the chain from the rotor to the hands. [docs/automatic-watch.md](docs/automatic-watch.md) has the sources, the sums, and what was simplified.

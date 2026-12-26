@@ -46,21 +46,23 @@ export class Viewer {
       return { ...p, box, mats: [...own.values()], home: obj.position.clone(), explode: V(...p.explode), at: V(), goal: V(), op: 1, opGoal: 1, win: p.win || [0, 1] };
     });
     this.byId = Object.fromEntries(this.parts.map(p => [p.id, p]));
-    this.studio.scene.add(root);
+    this.studio.scene.add(root); this.studio.root = root; this.studio.mirror.include(root);
+    this.halos = []; root.traverse(o => { if (o.isSprite && o.userData.core) this.halos.push(o); });
     this.e = this.eGoal = 0; this.focus = null; this.time = 0; this.hover = null;
     this.def.update?.(0, null, 0);
     this.pose(); this.turn(); this.place(); this.settle();
     // compile both the solid and the see-through version of each material now, not on the first click
     const { renderer, scene } = this.studio, flip = on => this.parts.forEach(p => p.mats.forEach(m => { m.transparent = on || m.userData.transparent; m.needsUpdate = true; }));
     // (a browser can stall this in a background tab, so never wait more than a few seconds)
-    const warm = () => Promise.race([renderer.compileAsync(scene, this.camera).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+    const both = () => { const jobs = [renderer.compileAsync(scene, this.camera)]; if (this.studio.mirrors) { renderer.setRenderTarget(this.studio.mirror.rt); jobs.push(renderer.compileAsync(scene, this.camera)); renderer.setRenderTarget(null); } return Promise.all(jobs); };
+    const warm = () => Promise.race([both().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
     flip(true); await warm(); if (this.root !== root) return;
     flip(false); await warm(); if (this.root !== root) return;
     this.running = true; this.last = performance.now(); this.wake(); requestAnimationFrame(this.loop);
   }
   unload() {
     this.running = false; if (!this.root) return;
-    this.studio.scene.remove(this.root);
+    this.studio.scene.remove(this.root); this.studio.root = null; this.studio.bloom.forget();
     this.root.traverse(o => o.geometry?.dispose()); this.parts.forEach(p => p.mats.forEach(m => m.dispose()));
     this.root = this.def = null; this.parts = [];
   }
@@ -141,7 +143,7 @@ export class Viewer {
     const g = this.goal, s = this.studio; if (!g) return;
     const o = s.offset; o.x = damp(o.x, this.offsetGoal.x, 5, dt); o.y = damp(o.y, this.offsetGoal.y, 5, dt); s.applyOffset();
     this.gy = this.gy === undefined ? g.low : damp(this.gy, g.low, 4, dt); this.gw = damp(this.gw || g.wide, g.wide, 4, dt);
-    s.ground(this.gy, Math.max(1, this.gw));
+    s.ground(this.gy, Math.max(1, this.gw), this.controls.target);
     s.key.target.position.copy(this.controls.target); const reach = Math.max(1, g.dist / 11);
     s.key.position.set(-5, 11, 7).multiplyScalar(reach).add(this.controls.target); s.key.intensity = 420 * reach * reach;
     s.key.angle = Math.min(.9, Math.atan(Math.max(g.wide * 1.35, 2) / (14 * reach)) + .06); s.key.shadow.camera.far = 14 * reach + 14;
@@ -174,9 +176,11 @@ export class Viewer {
     if (this.motion) this.time += dt;
     this.focusTime += this.motion ? dt : 0;
     this.def.update?.(this.time, this.focus?.id || null, this.focusTime, this.e);
-    this.moveCamera(dt);
+    this.sparks(); this.moveCamera(dt);
     return moving;
   }
+  // Sparks: real bloom where there is bloom, the painted glow where there is not.
+  sparks() { const b = this.studio.blooms; for (const s of this.halos) { s.material.visible = !b; const c = s.userData.core; if (c !== true) { c.material.opacity = s.material.opacity; c.material.userData.emit = 22; } } }
   fade(p) {
     const hov = this.hover === p && !this.focus;
     p.obj.visible = p.op > .01;
@@ -197,8 +201,8 @@ export class Viewer {
     const animated = this.motion && this.def.update;
     if (this.awake <= 0 && !animated) return;
     this.awake -= raw;
-    if (this.step(Math.min(raw, .05))) this.awake = Math.max(this.awake, .4);
-    this.studio.render(); this.onframe?.();
+    const moving = this.step(Math.min(raw, .05)); if (moving) this.awake = Math.max(this.awake, .4);
+    this.studio.render(moving || animated || this.awake > .1); this.onframe?.();
     this.pace(raw);
   }
   wake() { this.awake = .8; }
@@ -207,13 +211,13 @@ export class Viewer {
     if (this.fixedTier || raw > .4) return;
     this.warm = (this.warm || 0) + 1; if (this.warm < 40) return;
     this.slow = this.slow * .97 + (raw > .036 ? .03 : 0);
-    if (this.slow > .75) { const n = { high: 'medium', medium: 'low' }[this.studio.tier]; this.slow = 0; this.warm = 0; if (n) { this.studio.setTier(n); this.ontier?.(n); } }
+    if (this.slow > .75) { const n = { high: 'medium', medium: 'low' }[this.studio.tier]; this.slow = 0; this.warm = 0; if (this.studio.fx && this.studio.tier !== 'low') this.studio.setFx(this.studio.fx - 1); else if (n) { this.studio.setTier(n); this.ontier?.(n); } }
   }
   // Jump to the end of every transition (reduced motion, tests, screenshots).
   settle() {
     this.e = this.eGoal; this.auto = true;
     for (const p of this.parts) { p.at.copy(this.focus ? p.goal : this.offsetFor(p, this.e, p.goal)); p.op = p.opGoal; p.obj.position.copy(p.home).add(p.at); this.fade(p); }
-    this.turn();
+    this.turn(); this.sparks();
     const g = this.goal; this.controls.target.copy(g.target); this.camera.position.copy(g.target).addScaledVector(g.dir, g.dist);
     this.studio.offset.x = this.offsetGoal.x; this.studio.offset.y = this.offsetGoal.y; this.gy = g.low; this.gw = g.wide;
     this.moveCamera(0); this.auto = false; this.returning = false; this.root.updateMatrixWorld(true); this.wake();

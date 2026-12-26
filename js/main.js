@@ -73,7 +73,7 @@ function startViewer(Viewer) {
   viewer.onframe = () => { extras(); if (viewer.e !== viewer.eGoal && !dragging) paint(viewer.e); };
   addEventListener('resize', layout);
 }
-function quality(q) { if (!viewer) return; viewer.fixedTier = q !== 'auto'; viewer.studio.setTier(q === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'medium') : q); viewer.wake(); }
+function quality(q) { if (!viewer) return; viewer.studio.fx = 2; viewer.fixedTier = q !== 'auto'; viewer.studio.setTier(q === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'medium') : q); viewer.wake(); }
 
 // Extra switches for machines that have them (the watch): slow motion and follow the power.
 let said = '';
